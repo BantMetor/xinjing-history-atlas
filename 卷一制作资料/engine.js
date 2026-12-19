@@ -1,0 +1,230 @@
+const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
+const year=t=>Math.floor(t/100),date=t=>(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
+const microId=i=>i>=59&&i<71;const events=[],records={},links={};
+// Rasterize orthogonal map paths once. Cell 0 means water, others use district ID + 1.
+const worldGrid=new Uint16Array(2700*1800),keGrid=new Uint16Array(840*960)
+function raster(p,i){
+ const local=microId(i), grid=local?keGrid:worldGrid,w=local?840:2700
+ if(local)p[0]=city[i-59]
+ const spans=atob(p[4])
+ const get=k=>spans.charCodeAt(k)|(spans.charCodeAt(k+1)<<8)
+ for(let k=0;k<spans.length;k+=6){
+  const row=get(k)*w
+  grid.fill(i+1,row+get(k+2),row+get(k+4))
+ }
+ p[4]=''
+}
+P.forEach(raster)
+function regionAt(x,y){
+ if(x<0||x>=900||y<0||y>=600)return
+ let id=worldGrid[Math.floor(y*3)*2700+Math.floor(x*3)]
+ if(S[59].n&&(id===34||id===35))id=keGrid[Math.floor((y-175)*12)*840+Math.floor((x-430)*12)]
+ if(id)return id-1
+}
+const packed=s=>0xff000000|parseInt(s.slice(5),16)<<16|parseInt(s.slice(3,5),16)<<8|parseInt(s.slice(1,3),16)
+let surface,pixels,cells,viewKey='',prevState,prevPaint
+const paint=new Uint32Array(P.length+1),stripe=paint.slice(),realm=new Uint16Array(P.length+1),active=new Uint8Array(P.length+1)
+function fillLand(c,d){
+ const w=c.canvas.width,h=c.canvas.height,local=S[59].n,ds=scale*d
+ const pos=[w,h,ds,X,Y,!!local].join('/')
+ if(!surface||surface.width!==w||surface.height!==h){
+  surface=c.createImageData(w,h);pixels=new Uint32Array(surface.data.buffer);cells=new Uint16Array(w*h)
+ }
+ if(viewKey!==pos){
+  viewKey=pos
+  const xs=new Int32Array(w),fine=new Int32Array(w)
+  for(let i=0;i<w;i++){
+   const x=X+(i+.5-w/2)/ds
+   xs[i]=Math.floor(x*3);fine[i]=Math.floor((x-430)*12)
+  }
+  for(let j=0,k=0;j<h;j++){
+   const y=Y+(j+.5-h/2)/ds,row=Math.floor(y*3)*2700,row2=Math.floor((y-175)*12)*840
+   for(let i=0;i<w;i++,k++){
+    let id=row<0||row>=worldGrid.length||xs[i]<0||xs[i]>=2700?0:worldGrid[row+xs[i]]
+    if(local&&(id===34||id===35))id=keGrid[row2+fine[i]]
+    cells[k]=id
+   }
+  }
+ }
+ const keys=new Map()
+ for(let i=0;i<P.length;i++){
+  let a=S[i],n=key(a)
+  if(n&&!keys.has(n))keys.set(n,keys.size+1)
+  realm[i+1]=keys.get(n)||0
+  active[i+1]=!!selected&&n===selected
+  paint[i+1]=packed(colors[code(a)]||'#ebe6d3')
+  stripe[i+1]=a.occ?packed(colors[a.n]):0
+ }
+ const unit=Math.max(1,Math.round(d)),pitch=unit*w,slim=scale>2.1,highlight=packed('#8b402b')
+ for(let j=0,k=0;j<h;j++){
+  for(let i=0;i<w;i++,k++){
+   const a=cells[k]
+   if(!a){pixels[k]=0;continue}
+   let col=stripe[a]&&((i+j)%(unit*8)<3*unit)?stripe[a]:paint[a]
+   const b=i>=unit?cells[k-unit]:a,f=j>=unit?cells[k-pitch]:a
+   if(a!==b||a!==f){
+    if(active[a]||active[b]||active[f])col=highlight
+    else if(realm[a]!==realm[b]||realm[a]!==realm[f])col=0xff514b40
+    else if(realm[a]&&(slim||a>=60&&a<=71))col=0xff000000|((col&0xfefefe)>>1)+0x30302c
+   }
+   if(!cells[k+1]||!cells[k+w])col=active[a]?highlight:0xff7c8170
+   pixels[k]=col
+  }
+ }
+ c.putImageData(surface,0,0)
+}
+let pending=0
+const motion=document.createElement('canvas'),fastCtx=motion.getContext('2d')
+let settle
+function preview(){
+ clearTimeout(settle)
+ draw(true)
+ settle=setTimeout(()=>draw(),135)
+}
+function queueDraw(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;preview()})}
+
+
+let state=P.map(()=>({})),last={}
+for(let i=59;i<71;i++)for(let j=0;j<i;j++)if(j>=59||[29,30,14,15,35,32,38].includes(j))adj.push([i,j])
+for(let i=59;i<71;i++)for(let j=71;j<P.length;j++)if([29,30,14,15,35,32,38].includes(P[j][5]))adj.push([i,j])
+const federation='菲麦联邦',fedName=a=>a.fed&&a.n+'@'+a.fed
+const key=a=>a.occ||a.n,code=a=>a.occ||fedName(a)||a.n&&(a.v?a.n+'@'+a.v:a.n)
+const edge=(a,b)=>{if(a&&b&&a!=b){(links[a]??=new Set()).add(b);(links[b]??=new Set()).add(a)}}
+for(let line of raw.trim().split(/\r?\n/)){
+ let [when,ops,title,body]=line.split(' '),[y,m=0]=when.split('.').map(Number),t=time(y,m),ids=[],people=new Set()
+ if(t===-49398)state[33]=state[34]={}
+ if(ops!='-')for(let op of ops.split(',')){
+ let [,i,f,n]=op.match(/^(\d+)([~!*]?)(.+)$/);i=+i;ids.push(i);let a=state[i];people.add(a.n);people.add(a.occ);people.add(a.v);people.add(a.fed)
+ state[i]=n==='未辟'?{}:f==='*'?{...a,fed:n}:f=='~'?{...a,v:n=='自由'?null:n}:f=='!'?{...a,occ:n}:{n}
+ if(n!='自由')people.add(n)
+ }
+ let e={t,title,body,ids,zone:zones[when],s:state.slice()};events.push(e)
+ let now={}
+ state.forEach((a,i)=>{if(!a.n)return;let r=records[a.n]??={start:t,events:[],places:new Set()};r.places.add(i);(now[a.n]??=[]).push(i);links[code(a)]??=new Set();links[a.n]??=new Set()})
+ if(state.some(a=>a.fed)){
+  let r=records[federation]??={start:t,events:[],places:new Set()}
+  now[federation]=[];links[federation]??=new Set()
+  state.forEach((a,i)=>{if(a.fed){r.places.add(i);now[federation].push(i)}})
+  if(body.includes('联邦')||body.includes('菲麦'))people.add(federation)
+ }
+ for(let n in last)if(!now[n])records[n].end=t
+ for(let n in now)if(!last[n]&&records[n].end){(records[n].gaps??=[]).push([records[n].end,t]);delete records[n].end}
+ for(let n in records)if(people.has(n)||body.includes(n)||title.includes(n)||n===federation&&t>=32400&&title.includes('菲麦'))records[n].events.push(e)
+ last=now
+ for(let [i,j] of adj)edge(code(state[i]),code(state[j]))
+}
+const palette='#dbab77 #89b7ae #ce9083 #a7bb81 #8da9cb #d5bd70 #b19ac5 #93c5d1 #d9a2b7 #b7b991 #91a08a #daa18e #8ebc93 #acb1d3 #dda664 #b48f81 #89bfc0 #e3c899 #b8a477 #aabcb5 #d29861 #a995ac #a2c5ac #bab0a3'.split(' '),colors={}
+let rgb=c=>c.match(/\w\w/g).map(x=>parseInt(x,16)),dist=(a,b)=>Math.hypot(...rgb(a).map((x,i)=>x-rgb(b)[i])),tint=(c,k)=>'#'+rgb(c).map(x=>Math.round(x+(255-x)*k).toString(16).padStart(2,'0')).join('')
+for(let n of Object.keys(links).sort((a,b)=>links[b].size-links[a].size).sort((a,b)=>+a.includes('@')-+b.includes('@'))){
+ let used=[...links[n]].map(x=>colors[x]).filter(Boolean),pool=n.includes('@')?[.42,.68,.28,.55].map(k=>tint(colors[n.split('@')[1]],k)):palette
+ let score=c=>Math.min(500,...used.map(v=>dist(c,v)))
+ colors[n]=pool.slice().sort((a,b)=>score(b)-score(a))[0]
+}
+Object.assign(colors,{爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
+for(let k of Object.keys(links).filter(k=>k.includes('@'))){
+ let [name,master]=k.split('@'),used=[...links[k]].map(n=>colors[n]).filter(Boolean)
+ let score=v=>Math.min(...used.map(q=>dist(q,v)),500)
+ colors[k]=[.35,.65,.49,.22,.72,.58,.41,.28,.53,.77].map(f=>tint(colors[master],f)).sort((a,b)=>score(b)-score(a))[0]
+}
+const fedHues=['#a0ccda','#6894bd','#84b6b0','#b7cbe4','#6a9c9e','#5884a5','#87b6d7','#bfdee0']
+colors[federation]='#316785'
+for(const [j,n] of ['麦斯','菲麦','菲塞斯','弥塞兰','维勒安','绍国','百足国','雷谷国'].entries())colors[n+'@'+federation]=fedHues[j]
+const times=new Set(events.map(e=>e.t))
+function stride(y){return y<-4000?100:y<-2200?50:y<-1000?10:y<-494?5:1}
+for(let i=-5276;i<0;i+=stride(i))times.add(time(i))
+for(let y=-494;y<0;y++)times.add(y*100)
+for(let y=1;y<=407;y++)times.add(time(y))
+for(let e of events)times.add(time(year(e.t)))
+let steps=[...times].sort((a,b)=>a-b),T=-10400,S,mode='home',tab='feed',selected='',place=-1,timer,scale=1,X,Y,W,H,zoom=1,labels=[],areas=[]
+const indexAt=t=>events.findLastIndex(e=>e.t<=t),alive=(n,t)=>records[n].start<=t&&(!records[n].end||t<records[n].end)&&!records[n].gaps?.some(([a,b])=>a<=t&&t<b)
+function town(i){return i===206&&T>=33600?'碣堡':i===66&&T>=20602?'佢珂':i===60&&T>=20602?'珂西城':i===69&&T>=20602?'珂':P[i][0]}
+function layout(){
+ if(W===$('cv').clientWidth&&H===$('cv').clientHeight&&$('cv').width===Math.floor(W*Math.min(devicePixelRatio,2)))return
+ prevPaint='';W=$('cv').clientWidth;H=$('cv').clientHeight;let d=Math.min(2,devicePixelRatio);$('cv').width=W*d;$('cv').height=H*d;center()
+}
+function center(){
+ let local=mode=='home',micro=local&&S[59].n&&T<20602
+ X=local?micro?461:T>=20602?445:428:446;Y=local?micro?219:T>=20602?296:252:286
+ scale=Math.min(W/(local?micro?84:235:898),H/(local?micro?78:T>=20602?265:214:590));draw()
+}
+function mapPoint(x,y){return [(x-X)*scale+W/2,(y-Y)*scale+H/2]}
+function draw(fast=false){
+ if(!W||!S)return
+ fast=fast===true
+ const sc=scale,step=sc>6?10:50
+ const c=fast?fastCtx:ctx
+ if(fast){
+  const ratio=Math.min(ctx.canvas.width/W,Math.sqrt(310000/(W*H)))
+  let w=Math.ceil(W*ratio),h=Math.ceil(H*w/W)
+  if(motion.width!==w||motion.height!==h){motion.width=w;motion.height=h}
+ }
+ const d=c.canvas.width/W
+ const id=[fast,W,H,d,scale,X,Y,selected,place,T>=-21500,relief.naturalWidth].join('/')
+ if(prevState===S&&prevPaint===id)return
+ prevState=S;prevPaint=id
+ areas=P.map((_,i)=>i).filter(i=>!microId(i)||S[i].n).filter(i=>!S[59].n||![33,34].includes(i))
+ fillLand(c,d)
+ c.setTransform(d,0,0,d,0,0);c.save();c.translate(W/2,H/2);c.scale(sc,sc);c.translate(-X,-Y)
+ c.globalCompositeOperation='source-atop'
+ if(relief.naturalWidth){c.globalAlpha=.2;c.drawImage(relief,0,0,900,600);c.globalAlpha=1}
+ c.strokeStyle='#568b9e';c.lineWidth=Math.max(.12,1.4/sc)
+ for(let path of ['M395 177Q428 201 423 218T412 253Q385 278 417 302T483 330Q507 340 527 321','M339 153 Q300 200 339 239 T346 323L327 379T266 424','M131 116 Q181 184 221 166T282 215','M492 174Q463 195 462 214T477 231Q485 243 501 240','M442 208Q441 215 451 218T464 221','M438 253Q453 232 459 230T463 219','M393 289Q440 270 461 301T510 312'])c.stroke(new Path2D(path))
+ // Engraved ridge lines follow the uplands at each scale.
+ let seed=613,rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ for(let [x,y,len,slope,size] of [[376,164,75,.18,2],[343,228,45,.57,1.8],[403,292,45,.45,1.7],[459,203,16,-.32,.64],[446,231,10,.41,.44],[462,239,12,-.36,.45],[474,209,8,.62,.51],[219,126,57,.55,2],[117,198,48,.38,1.7],[361,352,46,-.41,2],[452,318,60,.16,1.5],[152,440,53,.48,1.8]]){
+ for(let j=0;j<len;j+=size*1.32){
+ let u=x+j,v=y+j*slope+(rand()-.5)*size*3,r=size*(.55+rand()*.75)
+ if(r*sc<1.4||Math.abs(u-X)>W/(2*sc)+6||Math.abs(v-Y)>H/(2*sc)+6)continue
+ c.save();c.translate(u,v);c.scale(r,r);c.strokeStyle='#564b39a6';c.lineWidth=.6/(r*sc)
+ c.fillStyle='#604a3529';c.fill(new Path2D('M0 -1.4L1.8 1L0 0Z'));c.stroke(new Path2D('M-1.5 1L-.55 0L0 -1.4L.65 -.3L1.6 1M-.5 .6L0 -1.4M.4 .2L.7 .7'));c.restore()
+ }}
+ c.fillStyle='#8dbcc4' ;c.beginPath();c.ellipse(450.5,218.7,2.45,3.3,.55,0,7);c.fill()
+ c.globalCompositeOperation='destination-over'
+ c.strokeStyle='#517f841f';c.lineWidth=.7/sc;c.beginPath()
+ for(let i=-1000;i<1800;i+=step){c.moveTo(i,-1000);c.lineTo(i,1600);c.moveTo(-1000,i);c.lineTo(1800,i)}c.stroke()
+ c.fillStyle='#b4d2d2';c.fillRect(X-W/sc,Y-H/sc,2*W/sc,2*H/sc)
+ c.restore()
+ if(fast){
+  ctx.resetTransform();ctx.drawImage(motion,0,0,ctx.canvas.width,ctx.canvas.height)
+ }
+ const pen=ctx
+ pen.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.width/W,0,0)
+ labels=[]
+ const boxes=[[0,0,Math.min(205,W*.52),62],[0,H-53,Math.min(335,W*.72),H],[W-60,H-145,W,H]]
+ function text(str,x,y,size,color='#243531',weight=700,halo='#fff9dfc9'){
+ pen.font=weight+' '+size+'px SimSun,serif';let w=pen.measureText(str).width/2+3,h=size*.61
+ if(x-w<1||x+w>W||y-h<1||y+h>H||boxes.some(([a,b,l,r])=>x+w>a&&x-w<l&&y+h>b&&y-h<r))return false
+ boxes.push([x-w,y-h,x+w,y+h]);pen.textAlign='center';pen.textBaseline='middle';pen.lineJoin='round';pen.lineWidth=3;pen.strokeStyle=halo;pen.strokeText(str,x,y);pen.fillStyle=color;pen.fillText(str,x,y);return true
+ }
+ let groups={}
+ for(let i of areas)if(S[i].n)(groups[key(S[i])]??=[]).push(i)
+ const capitals={爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
+ for(const [n,arr] of Object.entries(groups)){
+  let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
+ }
+ if(T>=32400&&sc>1.3&&sc<6)text('菲 麦 联 邦',...mapPoint(324,250),Math.min(sc*6+6,22),'#16445b')
+ let ordered=Object.entries(groups).sort(([a,p],[b,q])=>(b===selected)-(a===selected)||q.length-p.length)
+ for(let [n,arr] of ordered){
+ let i=arr.find(i=>S[i].n===n)??arr[0],[x,y]=mapPoint(P[i][1],P[i][2])
+ let font=Math.max(10,Math.min(microId(i)?22:21,sc*(microId(i)&&T<20602?1.45:4.5)+7))+Math.min(sc<1.6?1:3,arr.length-1)
+ if(sc<2&&microId(i)&&arr.length<5&&T<20602)continue
+ if((x<0||x>W||y<40||y>H)&&arr.length>1){let j=arr.find(k=>{let [a,b]=mapPoint(P[k][1],P[k][2]);return a>30&&a<W-30&&b>70&&b<H-40});if(j!=null){i=j;[x,y]=mapPoint(P[i][1],P[i][2])}}
+ if(x<0||x>W||y< -30||y>H+70)continue
+ for(let j of [0,-10,10,-23,23])if(text(n,x,y-font*.7-5+j,font,n==selected?'#852b19':'#243531')){labels.push([boxes.at(-1),i]);break}
+ }
+ for(let i of areas){
+ let [n,u,v]=P[i],[x,y]=mapPoint(u,v),a=S[i],cap=groups[key(a)]?.[0]==i;n=town(i)
+ if(microId(i)&&T>=20602&&sc<5&&!cap)continue
+ if(x< -30||x>W+30||y< -30||y>H+30||!a.n||sc<(microId(i)?3:cap?.95:1.85))continue
+ pen.beginPath();pen.arc(x,y,cap?3.7:2.7,0,7);pen.fillStyle=cap?'#803e2c':'#505446';pen.fill();pen.strokeStyle='#fff3d4';pen.lineWidth=1.3;pen.stroke()
+ if(sc>(microId(i)?5:1.95)&&n!==a.n)text(n,x,y+13,12,'#433829',500)
+ if(selected&&place===i){pen.strokeStyle='#a43420';pen.lineWidth=2;pen.beginPath();pen.arc(x,y,8,0,7);pen.stroke()}
+ }
+ if(sc<2.6&&S[59].n&&T<20602)text('珂地',...mapPoint(463,223),14)
+ 
+ for(let [str,x,y] of [['寒　洋',475,54],['西　洋',43,259],['信　洋',651,293],['瑟 海',205,390],['南　洋',682,440],['凶　洋',374,520],[T>=-21500?'碧湖':'祖湖',450.5,218.7],['歼 山',471,202],['奕 林',470,218],['洛 谷',465,234],['北 岭',405,170],['元 陆',278,261]]){
+ if(x>440&&x<480&&sc<6)continue
+ text(str,...mapPoint(x,y),sc>5?13:16,'#335e65',400,'#fcf4da80')
+ }
+}
+

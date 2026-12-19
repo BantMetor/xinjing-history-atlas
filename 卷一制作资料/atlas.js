@@ -1,0 +1,165 @@
+
+const tag=(n,i=-1)=>'<button class="tag" data-n="'+n+'" data-i="'+i+'"><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</button>',evButton=e=>'<button class="event '+(e.t===T?'sel':'')+'" data-t="'+e.t+'"><em>'+date(e.t)+'</em><b>'+e.title+'　›</b><p>'+e.body+'</p></button>'
+Object.assign(bio,{
+ 爨朝:'安佩尔凭借四座东城和弥津的互质协定守住珂东。让拉尔在七国进攻中战死，斯姆拉佩提依托弥国维持流亡王廷，最终败于佩拉姆。',
+ 昕朝:'穆佩拉穆齐把西部联盟改为世袭王朝。六王拒服，直到佩拉姆收兵权、灭爨廷才完成统一。四代承平之后，桑尼尔经祖湖两败、奕林反胜，在洛谷结束昕朝。',
+ 辕朝:'桑尼尔自号轩辕御垒，首称皇帝。辕军西取徽庄、北定元阳、南破碣族。太阳帝死后，世族先后拥立两名幼帝，霓族与球族合兵夺取珂西城。',
+ 霓朝:'靠石料商路兴起的霓族借球族之兵灭辕，旋即吞并盟友。丢失元阳后，争位内战耗尽兵力，佢珂起义军攻破王城。二十四年间共历八帝。',
+ 渠朝:'徐悟性以起义军建立第三王朝，立史官、颁新历，保留庄园奴隶制。南征和朝贡把势力推至南疆。碣岛再起义后，废奴与复奴之争摧毁朝廷，徐闻子向慕容云海交权。',
+ 隆朝:'慕容云海起于故秦，以耕农制重建赋税。疾灵大疫使南方分裂，历代南征终使三岛、蜀川和西部三城进入隆朝势力范围。姑侄之变后王权衰微，菲麦收复三地，影秦教军攻陷珂都。慕容疑守碣堡。',
+ 嫀朝:'阳幽子统合三岛教团和南方农军，凭快船控制沿海，在闽定都。隆境人口向南迁移后，嫀军水陆合击珂都，继取徽庄、故秦和灵山。菲麦与北英铁奴的边境压力使围攻碣堡的主力分兵。',
+ 菲麦联邦:'麦斯、菲麦与菲塞斯以共同信仰和河运法庭为基础组成自治联邦，西达勒元、南抵大宛。拜奥勒基东征时联邦被迫集中西线，丢失绍、百足、雷谷。勒元解围后，联邦重返东方。',
+ 北英铁奴:'铁勒温吸纳英弥尔林场和军镇，建立北岭强权。徽庄战败后丢失元阳，向西又受到草原三部牵制。嫀军北上时，北英铁奴重新集结于元阳边界。',
+ 拜奥勒基:'前286年曾短暂击败西洋联军。七港税制使王廷重建舰队，先后兼并南北海岸与山地矿区。东征军攻陷勒元，却因疫病、断粮和港口反叛而败退。海港和山地各立一帝。',
+ 希牟拉:'凭高地林场控制造船木料，希牟拉先后征服北岸与南岬，统一非岛。大喷发后的征粮引发内战，王室退守米亚泽，最终失去最后的山地据点。',
+ 骇斯特瑞:'南岸船队经历高地征服和百余年割据。王族借改道盐船征收港税，收复南岸、攻下中央林地，再取般悔，完成非岛第二次统一。',
+ 塔苏弥:'三座古盐邑多次为盐赋起兵。泉誓祭王以井泉公用和驿道赈济为号召，统一西南。释经权之争令沿岸教团相继自立，帝国最终退回盐湾。'
+})
+let zone=''
+const sections={'':'全球',中:'信竞及周边',西:'西方',东:'东南',南:'西南',北:'北方'}
+$('zones').innerHTML=Object.entries(sections).map(([z,n])=>'<button data-zone="'+z+'">'+n+'</button>').join('')
+$('zones').onclick=e=>{if(e.target.dataset.zone!=null){zone=e.target.dataset.zone;panel()}}
+const dynCache={}
+function dynasty(n){
+ if(dynCache[n])return dynCache[n]
+ let r=records[n]
+ if(reigns[n]){
+  let kings=reigns[n].map(s=>{let [,y,m,name]=s.match(/^(\d+)(?:\.(\d+))?(.+)$/);return [time(+y,+m||0),name]})
+  return '<details open><summary>'+(n===federation?'历任联席首领':'统治者世系')+' · '+kings.length+'</summary>'+kings.map(([t,person],i)=>{
+  let end=kings[i+1]?.[0]||r.end||40709
+  return '<button class="reg" data-king="'+Math.max(t,r.start)+'" style="width:100%;text-align:left;gap:8px;color:'+(T>=t&&(T<end||!r.end&&T===40709&&i===kings.length-1)?'var(--red)':'inherit')+'"><span>'+person+'</span><small>'+date(Math.max(t,r.start))+' — '+date(end)+'</small></button>'}).join('')+'</details>'
+ }
+ let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):407,pre=/队|群|部/.test(n),all=[]
+ const pool=Array.from('旻卓黎曜安罗烈渠河仓羽南夷楚昆沙温诺格弥苍舟丘泽桐辰云青穆仲微弘洛仪原陆宁平玄靖司灵伏晏纪弦辛野怀元熙昭丰长朔岩陶景临典初渊铜海谷枢芒柏赤桑井鹿川泉'),seed=Object.keys(records).indexOf(n)+1
+ for(let [a,b] of [...(r.gaps||[]),[null,null]]){
+ let stop=a?Math.max(start,year(a)-(a%100?0:1)):end;if(start===0)start=1;if(stop===0)stop=-1
+ for(let y=start,j=0;y<=stop;){
+ let l=Math.min(stop,y+18+(seed*17+j*13)%20);if(stop-l<10)l=stop;if(l===0)l=-1
+ let k=seed*113+j*337+(y+5500)*5,person=n=='爨朝'?'安佩尔':n=='青苇盟'&&l==stop?'佚名王':pool[k%pool.length]+pool[Math.floor(k/pool.length)%pool.length]
+ let loc=[...r.places][0],root=P[loc][5]
+ if(root<=28||root===35||root===44||root>=49&&root<59){
+ let syll=(root>=56?'珀 罕 赫 迦 诺 姆 牟 摩 芮 达 洛 希 斐 纳 乌 珂':root>=11&&root<19?'迭 乌 朔 牙 忽 赫 黎 阿 麓 温 昂 祁 里 瓦 罗 兀':root>=19&&root<=28?'阿 瑟 施 里 弥 拉 迦 苏 达 温 萨 尔 罕 麦 罗 缇':'奥 拜 勒 纳 伊 泰 孜 安 菲 维 梅 罗 斯 希 赫 塔').split(' ')
+ person=syll[k%16]+syll[(k>>4)%16]+syll[(k>>8)%16]+(k%4?'':'恩')
+ }
+ all.push('<div class="reg"><span>'+person+'</span><small>'+date(time(y))+(l==y?'':' — '+date(time(l)))+'</small></div>')
+ y=l+1;if(y===0)y=1;j++
+ }
+ if(b)start=year(b)
+ }
+ return dynCache[n]='<details open><summary>'+(pre?'历任首领':n.endsWith('盟')?'历任盟主':'历代统治者')+' · '+all.length+'</summary>'+all.join('')+'</details>'
+}
+function panel(){
+ for(let n of ['feed','country','directory'])$(n).classList.toggle('active',n===tab)
+ $('zones').hidden=tab!=='feed'
+ for(let b of $('zones').children)b.classList.toggle('active',b.dataset.zone===zone)
+ let filtered=zone?events.filter(e=>e.zone.includes(zone)):events
+ let html='',p=phase(T),phaseName=ages[p][1],i=indexAt(T),curr=filtered.filter(e=>year(e.t)===year(T))
+ if(tab==='feed'){
+ let desc=['徽庄最早的猎场','枝条围猎与林地迁徙','石器交换与河谷冲突','城邑兴起与三邑同盟','细石器与邦国扩张','九十三国 · 五盟争水','四十七国 · 山道争夺','二十八国 · 平原兼并','十三国 · 重返祖湖','十二国 · 东西对峙','东部爨廷与西部七国','七王归一与太阳将起兵','太阳帝国的扩张','霓族政变与佢珂起义','南方经营与废奴之争','耕农新政与三岛战争','影秦教兴起至碣堡对峙'][p]
+ html='<div class="kicker">'+sections[zone]+'　/　'+(p<5?'史前诸时代':p<10?'战国时代':p<12?'酋邦时代':'古典时代')+'</div><h2>'+phaseName+(p<5?'时代':p<10?'之争':p===16?'对峙':'')+'</h2><small>'+desc+'</small>'
+ if(curr.length)html+='<h3 style="margin-top:16px;font-size:15px">全年大事 · '+curr.length+' 件</h3>'+curr.map(evButton).join('')
+ if(!curr.length)html+='<p class="kicker" style="margin-top:14px">本年无相关大事</p>'
+ let near=filtered.filter(e=>!curr.includes(e)).sort((a,b)=>Math.abs(a.t-T)-Math.abs(b.t-T)).slice(0,6).sort((a,b)=>a.t-b.t)
+ html+='<div class="kicker" style="margin-top:24px">相邻年代　/　按时间排列</div>'+near.map(evButton).join('')
+ }else if(tab==='country'){
+ let n=selected,r=records[n]
+ if(!r)html='<h2>选择一个政权</h2><p>点选地图上的领土或国名，查看兴亡、统治者与辖区。</p><button class="tag" id="find">浏览国名索引</button>'
+ else{
+ let ids=areas.filter(i=>S[i].n===n||S[i].occ===n||S[i].fed===n),a=S[place]||{},sub=S.find(x=>x.n==n)?.v
+ html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元407年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
+ if(n===federation)html+='<h3>自治成员</h3><p>共同外交，各自保有军队、统治者和法律。</p>'+[...new Set(S.filter(x=>x.fed).map(x=>x.n))].map(x=>tag(x)).join('')
+ if(S.some(x=>x.n===n&&x.fed))html+='<p>自治成员 · '+tag(federation)+'</p>'
+ if(a.occ)html+='<p>'+P[place][0]+' · 战时占领</p>原属'+tag(a.n,place)+'占领'+tag(a.occ,place)
+ if(sub)html+='<p>宗主国 '+tag(sub)+'</p>'
+ if(west.includes(n)&&T>=-6300&&T<12001)html+='<p>信竞联盟 · 西部七国</p>'
+ html+='<h3>辖区与都邑 · '+ids.length+'</h3>'+ids.map(i=>'<button class="tag" data-loc="'+i+'">'+town(i)+(i===place?' ◎':'')+(S[i].occ?' · 争夺中':'')+'</button>').join('')
+ let subjects=[...new Set(S.filter(x=>x.v==n).map(x=>x.n))]
+ if(subjects.length)html+='<p>附属政权</p>'+subjects.map(x=>tag(x)).join('')
+ let keyEvents=r.events.filter(e=>e.ids.some(i=>r.places.has(i)))
+ let lastEvent=keyEvents.at(-1),first=r.events.find(e=>e.t===r.start)||r.events[0]
+ html+='<h3>兴亡纪略</h3><p>'+(bio[n]||first.body)+'</p>'+(lastEvent&&lastEvent!==first?'<p style="margin-top:9px">'+date(lastEvent.t)+'，'+lastEvent.body+'</p>':'')+dynasty(n)+'<h3 style="margin-top:20px">国事年表</h3>'+r.events.map(evButton).join('')
+ }
+ }else{
+ html='<h2>国名索引</h2><small>本卷共 '+Object.keys(records).length+' 个政权与联盟 · 点击定位</small><input id="query" placeholder="查国名、城市或统治者" aria-label="检索国名"><div id="results"></div>'
+ }
+ paper.innerHTML=html;paper.scrollTop=0
+ if(tab==='feed'&&curr.length>1&&T%100&&paper.querySelector('.sel'))paper.scrollTop=Math.max(0,(paper.querySelector('.sel')?.offsetTop||0)-paper.offsetTop-110);if(tab=='directory'){
+ let list=Object.keys(records).sort((a,b)=>+alive(b,T)-+alive(a,T)||records[a].start-records[b].start)
+ let paint=()=>{$('results').innerHTML=list.filter(n=>!$('query').value||[n,...[...records[n].places].map(i=>P[i][0]),dynasty(n).replace(/<[^>]*>/g,' '),...[...records[n].places].map(i=>({206:'碣堡',60:'珂西城',66:'佢珂',69:'珂'}[i]||''))].join(' ').includes($('query').value.trim())).map(n=>'<button class="list" data-n="'+n+'"><i class="dot" style="background:'+colors[n]+'"></i>'+n+'<small>'+(alive(n,T)?'在图中':date(records[n].start))+'</small></button>').join('')||'未找到相符记录'}
+ $('query').oninput=paint;paint()
+ }
+ if($('find'))$('find').onclick=()=>$('directory').click()
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶'}
+function set(t,reset=false){
+ let old=!!S?.[59].n,wideShift=(T>=20602)!=(t>=20602);T=t;S=events[indexAt(t)].s
+ if(!steps.includes(t)){steps.push(t);steps.sort((a,b)=>a-b)}
+ $('slider').max=steps.length-1;$('slider').value=steps.indexOf(t)
+ $('stamp').textContent=date(t);$('jump').textContent=date(t)+' ⌄';$('era').textContent=ages[phase(t)][1]+(phase(t)<5?'时代':'')
+ $('step').textContent=year(t)<-494?'约 '+stride(year(t))+' 年一步 · 逢大事停靠':'逐年推进 · 大事按月'
+ for(let [i,b] of [...$('ages').children].entries())b.classList.toggle('active',i===phase(t))
+ $('world').classList.toggle('active',mode=='world');$('home').classList.toggle('active',mode=='home')
+ const strip=$('ages'),act=strip.querySelector('.active')
+ if(act&&(reset||timer)&&strip.scrollWidth>strip.clientWidth)strip.scrollLeft=act.offsetLeft-strip.offsetLeft-(strip.clientWidth-act.offsetWidth)/2;if(reset||wideShift&&mode==='home'||old!=!!S[59].n)center();else draw();panel()
+}
+function go(t,reset=false){stop();selected='';place=-1;tab='feed';set(t,reset)}
+function locate(i){if(i<0)return;X=P[i][1];Y=P[i][2];scale=Math.max(scale,Math.min(W,H)/(microId(i)?52:128));draw()}
+function country(n,i=-1){
+ stop();if(!alive(n,T)&&!S.some(a=>a.occ===n)){tab='feed';set(records[n].start,true)}
+ selected=n;place=i>=0?i:S.findIndex(x=>x.n==n||x.fed===n);tab='country'
+ if(n===federation){mode='world';set(T,true);X=335;Y=262;scale=Math.min(W/310,H/280);draw();return}
+ if(i<0){mode=microId(place)||[29,30,31,32,33,34,35,36,37,38,39,40].includes(place)?'home':'world';set(T,true);locate(place)}
+ else{draw();panel()}
+}
+paper.onclick=e=>{
+ let b=e.target.closest('button');if(!b)return
+ let d=b.dataset
+ if(d.king){stop();set(+d.king,true);place=S.findIndex(a=>a.n===selected||a.fed===selected);if(place>=0){locate(place);panel()}return}
+ if(d.t){let E=events.find(z=>z.t==d.t);if(zone&&!E.zone.includes(zone))zone='';go(+d.t);let i=E.ids[0]??({'碣堡对峙':206,'姑侄之变':60,'渠人南航':51,'七港清债':2,'菲麦合祭':20,'五海大疫':30}[E.title])
+ if(i!=null){let [x,y]=mapPoint(P[i][1],P[i][2]);if(x<25||y<45||x>W-25||y>H-40||microId(i)&&scale<3){mode=microId(i)?'home':'world';set(T,true);if(microId(i)||scale<.7)locate(i)}}
+ }else if(d.n)country(d.n,Number(d.i??-1));else if(d.loc){place=+d.loc;locate(place);panel()}
+}
+for(let n of ['home','world'])$(n).onclick=()=>{mode=n;set(T,true)}
+for(let n of ['country','feed','directory'])$(n).onclick=()=>{stop();tab=n;if(n!='country'){selected='';draw()}panel()}
+$('indexBtn').onclick=()=>$('directory').click()
+$('ages').innerHTML=ages.map(([y,n])=>'<button title="'+date(time(y))+'">'+n+'</button>').join('')
+;[...$('ages').children].forEach((b,i)=>b.onclick=()=>{mode='home';go(i===10?101:i===5?-49398:i>10?events.find(e=>year(e.t)===ages[i][0]&&e.ids.some(j=>e.s[j].n===['昕朝','辕朝','霓朝','渠朝','隆朝','嫀朝'][i-11]))?.t??time(ages[i][0]):time(ages[i][0]),true)})
+function move(k){let i=steps.indexOf(T)+k;if(i>=0&&i<steps.length){selected='';tab='feed';set(steps[i])}else stop()}
+$('prev').onclick=()=>{stop();move(-1)};$('next').onclick=()=>{stop();move(1)};let scrub=0
+$('slider').oninput=()=>{stop();if(!scrub)scrub=requestAnimationFrame(()=>{scrub=0;go(steps[$('slider').value])})}
+$('slider').onchange=()=>{if(scrub){cancelAnimationFrame(scrub);scrub=0;go(steps[$('slider').value])}}
+$('forth').onclick=()=>go(events.find(e=>e.t>T)?.t??events.at(-1).t)
+function play(){if(timer)return stop();if(T==steps.at(-1))go(steps[0],true);$('play').textContent='Ⅱ';timer=setInterval(()=>move(1),+$('speed').value)}
+$('play').onclick=play;$('speed').onchange=()=>{if(timer){stop();play()}}
+$('jump').onclick=()=>{stop();$('num').max=year(T)>0?407:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
+$('cancel').onclick=()=>$('datebox').close()
+$('dateform').onsubmit=e=>{e.preventDefault();let y=$('bc').value<0?-$('num').value:+$('num').value;go(time(y),true);$('datebox').close()}
+$('bc').onchange=()=>{$('num').max=+$('bc').value===1?407:5276;if(+$('bc').value===1&&+$('num').value>407)$('num').value=407}
+$('westView').onclick=()=>{mode='world';set(T,true);X=191;Y=202;scale=Math.min(W/308,H/295);draw()}
+$('fit').onclick=center
+function magnify(k,x=W/2,y=H/2){let s=Math.min(65,Math.max(Math.min(W/900,H/600)*.7,scale*k));X+=(x-W/2)*(1/scale-1/s);Y+=(y-H/2)*(1/scale-1/s);scale=s;queueDraw()}
+$('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(.72)
+const cv=$('cv'),tip=$('tip'),pts=new Map()
+function hit(x,y){
+ let gx=X+(x-W/2)/scale,gy=Y+(y-H/2)/scale
+ if(((gx-450.5)/2.45)**2+((gy-218.7)/3.3)**2<1)return
+ let label=labels.find(([[a,b,l,r]])=>x>a&&x<l&&y>b&&y<r)
+ let i=regionAt(gx,gy);return i==null?undefined:(label&&key(S[i])===key(S[label[1]])?label[1]:i)
+}
+let dragged=false,total=0
+cv.onwheel=e=>{e.preventDefault();tip.hidden=true;magnify(Math.exp(-e.deltaY*.0013),e.offsetX,e.offsetY)}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.offsetX,e.offsetY]);dragged=pts.size>1;total=0;tip.hidden=true}
+function gap(){let [a,b]=pts.values();return Math.hypot(a[0]-b[0],a[1]-b[1])}
+cv.onpointermove=e=>{
+ let x=e.offsetX,y=e.offsetY,p=pts.get(e.pointerId)
+ if(p){let dist=pts.size==2?gap():0;pts.set(e.pointerId,[x,y]);total+=Math.hypot(x-p[0],y-p[1]);if(total>5)dragged=true
+ if(dist)magnify(gap()/dist,x,y);else if(dragged){X-=(x-p[0])/scale;Y-=(y-p[1])/scale;queueDraw()}return}
+ let i=hit(x,y);tip.hidden=i==null;cv.style.cursor=i==null?'grab':'pointer'
+ if(i!=null){let a=S[i];tip.textContent=town(i)+' · '+(a.n||'未建政')+(a.fed?' · '+a.fed:'')+(a.v?'　臣属 '+a.v:'')+(a.occ?'　'+a.occ+'占领':'');tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth-5,x+12))+'px';tip.style.top=Math.max(4,y-44)+'px'}
+}
+cv.onpointerleave=()=>tip.hidden=true
+cv.onpointercancel=e=>pts.delete(e.pointerId)
+cv.onpointerup=e=>{pts.delete(e.pointerId);if(dragged)return;let i=hit(e.offsetX,e.offsetY);if(i!=null&&S[i].n)country(key(S[i]),i);tip.hidden=true}
+relief.onload=draw
+set(38510,true);layout();new ResizeObserver(layout).observe(cv)
+
