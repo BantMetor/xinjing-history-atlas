@@ -1,4 +1,4 @@
-const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀'],[408,'嫀教战争'],[431,'三朝'],[443,'天和']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
+const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀'],[408,'嫀教战争'],[431,'三朝'],[443,'天和'],[447,'瞿末'],[452,'两教起义'],[457,'洪朝北伐'],[462,'洪朝统一']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
 // Rasterize orthogonal map paths once. Cell 0 means water, others use district ID + 1.
@@ -172,7 +172,7 @@ for(let n of Object.keys(links).sort((a,b)=>links[b].size-links[a].size).sort((a
  let score=c=>Math.min(500,...used.map(v=>dist(c,v)))
  colors[n]=pool.slice().sort((a,b)=>score(b)-score(a))[0]
 }
-Object.assign(colors,{菲麦联邦:'#316785',混朝:'#879f6b',沌朝:'#7698bd',瞿朝:'#c78050',天和王国:'#549e93',昆里神圣帝国:'#bf8059',爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
+Object.assign(colors,{洪朝:'#c66046',拜月教:'#a380b7',戒日教:'#dba248',赫勒迦汗国:'#b15b4a',西赫勒迦汗国:'#cb895b',北赫勒迦汗国:'#769855',东赫勒迦汗国:'#b05e7f',北骇斯特瑞:'#ab8563',南骇斯特瑞:'#559698',菲麦联邦:'#316785',混朝:'#879f6b',沌朝:'#7698bd',瞿朝:'#c78050',天和王国:'#549e93',昆里神圣帝国:'#bf8059',爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
 for(let k of Object.keys(links).filter(k=>k.includes('@'))){
  let [name,master]=k.split('@'),used=[...links[k]].map(n=>colors[n]).filter(Boolean)
  let score=v=>Math.min(...used.map(q=>dist(q,v)),500)
@@ -185,7 +185,7 @@ const times=new Set(events.map(e=>e.t))
 function stride(y){return y<-4000?100:y<-2200?50:y<-1000?10:y<-494?5:1}
 for(let i=-5276;i<0;i+=stride(i))times.add(time(i))
 for(let y=-494;y<0;y++)times.add(y*100)
-for(let y=1;y<=443;y++)times.add(time(y))
+for(let y=1;y<=year(events.at(-1).t);y++)times.add(time(y))
 for(let e of events)times.add(time(year(e.t)))
 
 // Retain each original id for its seat. Partition the same raster used by hit tests.
@@ -331,7 +331,7 @@ for(let k=1;k<events.length;k++){
  const reorganization=/^(歼山四十七国|奕林二十八国|碧湖十三国|洛谷十二国|疾灵之灾)$/.test(e.title)
  // Later entries explicitly distinguish conquests from transfers by treaty.
  const transfer=/和约|建立|初建|立国|划界|停战/.test(e.title)
- const campaign=e.ids.some(i=>e.s[i].occ||prev.s[i].occ)||
+ const campaign=(e.t>44309&&/起义|会战|收复|归附|失守|溃退|再取/.test(e.title))||e.ids.some(i=>e.s[i].occ||prev.s[i].occ)||
   /陷落|并帐|降帐|覆亡|三井归一|总督复署|西征军覆没|伏里河溃退|东军夺矿/.test(e.title)
  const war=e.t>40709?campaign&&!transfer:!reorganization&&(raid||e.ids.some(i=>prev.s[i].occ||e.s[i].occ)||/战|攻|兵|军|陷|围|伐|征服|东征|西征|南征|北征|兼并|入侵|突袭|起义|收复|失守|吞并|击败|攻克|夺取|登陆|占领|进占|北撤|撤退|溃败|平定|覆亡|推翻/.test(story))
  const treaty=/和议|停战|议和|和约|割让|接受三地|接受通行条约|签订协议|签署协议|划界/.test(story)
@@ -464,7 +464,7 @@ function draw(fast=false){
  }
  let groups={}
  for(let i of areas)if(S[i].n)(groups[key(S[i])]??=[]).push(i)
- const capitals={混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
+ const capitals={洪朝:47,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
  for(const [n,arr] of Object.entries(groups)){
   let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
  }

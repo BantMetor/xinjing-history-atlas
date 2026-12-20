@@ -7,6 +7,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto((Path.cwd().parent/'信竞历史图册·卷一.html').as_uri())
  ev=p.evaluate
+ assert ev("T===46210&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
  assert ev("""()=>events.every(e=>e.s.every(a=>!a.occ||a.n&&records[a.occ])&&e.zone&&e.body)&&!steps.some(t=>year(t)===0)""")
  assert ev("events.every(e=>e.control.every((a,i)=>key(a)===key(e.s[i])))")
  assert ev("steps.some(t=>new Set(activeFronts(t).map(f=>f.title)).size>=3)&&steps.some(t=>!activeFronts(t).length)")
@@ -58,16 +59,16 @@ with sync_playwright() as w:
  ev('while(T<38500)move(1)');assert ev('T===38500&&zone==="北"')
  ev('go(39506,true)');assert ev('S[36].fed==="菲麦联邦"')
  ev('go(40709,true)');p.click('#prev');p.click('#next');assert ev("T===40709&&S[206].n==='隆朝'&&S[35].occ==='嫀朝'&&S[35].n==='隆朝'")
- p.click('#world');p.click('#home')
+ p.click('#world');p.click('#fit')
  x,y=ev('mapPoint(P[206][1],P[206][2])')
  box=p.locator('#cv').bounding_box()
  p.mouse.click(x+box['x'],y+box['y'])
  assert ev("selected==='隆朝'")
  p.click('#feed');p.click('button[data-zone=""]')
  ev("go(-47400,true)");p.click('[data-t="-47393"]');assert ev("S[63].occ=='青苇盟'&&S[60].occ=='白苇盟'")
- p.click('#ages button:first-child');assert ev('T===-527600')
- p.click('#ages button:nth-child(17)');assert ev('T===39607')
- p.click('#ages button:nth-child(18)');assert ev('T===40803')
+ ev('go(-527600,true)');assert ev('T===-527600')
+ ev('go(39607,true)');assert ev('T===39607')
+ ev('go(40803,true)');assert ev('T===40803')
  assert ev("mapState(40803).every(a=>!a.occ)&&mapState(40803)[206].n==='隆朝'")
  # Count the 4 x 4 samples replacing each world pixel in the detailed Ke inset.
  ratio=ev("""()=>{
@@ -92,12 +93,12 @@ with sync_playwright() as w:
  assert ev("mapState(42311)[29].occ==='嫀朝'&&mapState(42311)[38].occ==='嫀朝'&&mapState(42311)[206].n==='隆朝'")
  assert ev("records['隆朝'].end===42408&&reigns['隆朝'].length===23&&records['嫀朝'].end===44306&&reigns['嫀朝'].length===11")
  assert ev("mapState(42502)[19].n==='麦斯'&&!mapState(42502)[19].occ&&mapState(42512)[31].fed===federation")
- p.click('#ages button:nth-child(19)');assert ev("T===43106&&S[45].military==='北英铁奴'&&S[45].v===federation")
+ ev('go(43106,true)');assert ev("T===43106&&S[45].military==='北英铁奴'&&S[45].v===federation")
  ev("country('瞿朝',45)")
  assert '军务与驻防' in p.locator('#paper').inner_text()
  assert ev("areas.every(i=>S[i].n!=='嫀朝'||[49,50,51].includes(P[i][5]))")
- p.click('#ages button:last-child')
- assert ev("""T===44309&&T===steps.at(-1)&&S.every(a=>!a.occ&&!a.military)&&!S[45].v&&S[45].n==='瞿朝'&&
+ ev('go(44309,true)')
+ assert ev("""T===44309&&S.every(a=>!a.occ&&!a.military)&&!S[45].v&&S[45].n==='瞿朝'&&
  [38,199,203,211].every(i=>S[i].n===federation)&&S.filter(a=>a.n===federation).length===36&&
  S.slice(59,71).every(a=>a.n==='沌朝'&&a.v===federation)&&S[44].n==='沌朝'&&S[29].n==='混朝'&&S[29].v==='北英铁奴'&&
  [49,50,51].every(i=>S[i].n==='天和王国')&&[23,27,28].every(i=>S[i].n==='昆里神圣帝国')&&
@@ -105,6 +106,19 @@ with sync_playwright() as w:
  assert ev("steps.filter(t=>t>40709).every(t=>mapState(t).every(a=>!a.n||colors[code(a)]&&a.occ!==a.n))")
  ev("country(federation)")
  assert '议会直属领地' in p.locator('#paper').inner_text()
+ assert not p.locator('#ages,#home,#westView').count()
+ assert ev("reigns['瞿朝'].length===11&&records['瞿朝'].end===45708&&records['沌朝'].end===45909&&records['混朝'].end===46210")
+ assert ev("mapState(44704)[225].occ===federation&&mapState(44803)[47].n===federation&&mapState(44803)[48].n==='瞿朝'")
+ assert ev("mapState(45402)[47].n==='拜月教'&&mapState(45402)[227].n==='戒日教'&&mapState(45608)[47].occ==='戒日教'")
+ assert ev("mapState(45912)[30].occ==='洪朝'&&mapState(46007)[30].v==='北英铁奴'&&mapState(46108)[30].occ==='洪朝'")
+ p.click('#jump');p.fill('#num','462');p.click('#dateform button:last-child')
+ assert ev("T===46200")
+ ev("go(steps.at(-1),true)")
+ assert ev("""T===46210&&[29,30,32,35,38,39,43,44,45,47,48,199,203,211,...Array.from({length:12},(_,i)=>59+i)].every(i=>S[i].n==='洪朝'&&!S[i].occ&&!S[i].v)
+ &&S[49].n==='天和王国'&&S[12].n==='北英铁奴'&&S[162].occ==='东赫勒迦汗国'&&[159,160,161].every(i=>!S[i].occ&&S[i].fed===federation)
+ &&S[56].n==='北骇斯特瑞'&&S[58].n==='南骇斯特瑞'&&records['东拜奥勒基'].end===45008&&records['阿泽缇'].end===45111""")
+ ev("country('洪朝',47)")
+ assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.dataset.king==='45702'&&b.style.color==='var(--red)').length===2")
  print('passed',errors)
  assert not errors
  b.close()
