@@ -52,7 +52,45 @@ with sync_playwright() as w:
  p.click('#feed');p.click('button[data-zone=""]')
  ev("go(-47400,true)");p.click('[data-t="-47393"]');assert ev("S[63].occ=='青苇盟'&&S[60].occ=='白苇盟'")
  p.click('#ages button:first-child');assert ev('T===-527600')
- p.click('#ages button:last-child');assert ev('T===39607')
+ p.click('#ages button:nth-child(17)');assert ev('T===39607')
+ p.click('#ages button:nth-child(18)');assert ev('T===40803')
+ assert ev("mapState(40803).every(a=>!a.occ)&&mapState(40803)[206].n==='隆朝'")
+ # Count the 4 x 4 samples replacing each world pixel in the detailed Ke inset.
+ ratio=ev("""()=>{
+ let before=mapState(40803),after=mapState(41110),total=0,north=0,west=0
+ function add(i,w){
+  if(before[i]?.n!=='嫀朝')return
+  total+=w
+  if(after[i].n==='北英铁奴')north+=w
+  else if(after[i].n===federation)west+=w
+  else if(after[i].n!=='嫀朝'||after[i].v!==federation||after[i].occ)throw Error(town(i))
+ }
+ for(let k=0;k<worldGrid.length;k++){
+  let i=worldGrid[k]-1
+  if(parentId[i]!==33&&parentId[i]!==34){add(i,16);continue}
+  let base=(Math.floor(k/2700)-525)*3360+(k%2700-1290)*4
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++)add(keGrid[base+840*y+x]-1,1)
+ }
+ return [(north+west)/total,north/(north+west),north/total,west/total]
+ }""")
+ print('411',ratio)
+ assert abs(ratio[0]-.25)<.01 and abs(ratio[1]-.6)<.02
+ assert ev("mapState(42311)[29].occ==='嫀朝'&&mapState(42311)[38].occ==='嫀朝'&&mapState(42311)[206].n==='隆朝'")
+ assert ev("records['隆朝'].end===42408&&reigns['隆朝'].length===23&&records['嫀朝'].end===44306&&reigns['嫀朝'].length===11")
+ assert ev("mapState(42502)[19].n==='麦斯'&&!mapState(42502)[19].occ&&mapState(42512)[31].fed===federation")
+ p.click('#ages button:nth-child(19)');assert ev("T===43106&&S[45].military==='北英铁奴'&&S[45].v===federation")
+ ev("country('瞿朝',45)")
+ assert '军务与驻防' in p.locator('#paper').inner_text()
+ assert ev("areas.every(i=>S[i].n!=='嫀朝'||[49,50,51].includes(P[i][5]))")
+ p.click('#ages button:last-child')
+ assert ev("""T===44309&&T===steps.at(-1)&&S.every(a=>!a.occ&&!a.military)&&!S[45].v&&S[45].n==='瞿朝'&&
+ [38,199,203,211].every(i=>S[i].n===federation)&&S.filter(a=>a.n===federation).length===36&&
+ S.slice(59,71).every(a=>a.n==='沌朝'&&a.v===federation)&&S[44].n==='沌朝'&&S[29].n==='混朝'&&S[29].v==='北英铁奴'&&
+ [49,50,51].every(i=>S[i].n==='天和王国')&&[23,27,28].every(i=>S[i].n==='昆里神圣帝国')&&
+ S[12].n==='北英铁奴'&&S[18].n==='北英铁奴'&&S[11].v==='北英铁奴'""")
+ assert ev("steps.filter(t=>t>40709).every(t=>mapState(t).every(a=>!a.n||colors[code(a)]&&a.occ!==a.n))")
+ ev("country(federation)")
+ assert '议会直属领地' in p.locator('#paper').inner_text()
  print('passed',errors)
  assert not errors
  b.close()

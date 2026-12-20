@@ -1,4 +1,4 @@
-const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
+const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀'],[408,'嫀教战争'],[431,'三朝'],[443,'天和']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
 // Rasterize orthogonal map paths once. Cell 0 means water, others use district ID + 1.
@@ -116,8 +116,8 @@ for(let line of raw.trim().split(/\r?\n/)){
  let [when,ops,title,body]=line.split(' '),[y,m=0]=when.split('.').map(Number),t=time(y,m),ids=[],people=new Set()
  if(t===-49398)state[33]=state[34]={}
  if(ops!='-')for(let op of ops.split(',')){
- let [,i,f,n]=op.match(/^(\d+)([~!*]?)(.+)$/);i=+i;ids.push(i);let a=state[i];people.add(a.n);people.add(a.occ);people.add(a.v);people.add(a.fed)
- state[i]=n==='未辟'?{}:f==='*'?{...a,fed:n}:f=='~'?{...a,v:n=='自由'?null:n}:f=='!'?{...a,occ:n===a.n?null:n}:{n}
+ let [,i,f,n]=op.match(/^(\d+)([~!*^]?)(.+)$/);i=+i;ids.push(i);let a=state[i];people.add(a.n);people.add(a.occ);people.add(a.v);people.add(a.fed)
+ state[i]=n==='未辟'?{}:f==='^'?{...a,military:n}:f==='*'?{...a,fed:n}:f=='~'?{...a,v:n=='自由'?null:n}:f=='!'?{...a,occ:n===a.n?null:n}:{n}
  if(n!='自由')people.add(n)
  }
  let e={t,title,body,ids,zone:zones[when],s:state.slice()};events.push(e)
@@ -125,7 +125,7 @@ for(let line of raw.trim().split(/\r?\n/)){
  state.forEach((a,i)=>{if(!a.n)return;let r=records[a.n]??={start:t,events:[],places:new Set()};r.places.add(i);(now[a.n]??=[]).push(i);links[code(a)]??=new Set();links[a.n]??=new Set()})
  if(state.some(a=>a.fed)){
   let r=records[federation]??={start:t,events:[],places:new Set()}
-  now[federation]=[];links[federation]??=new Set()
+  now[federation]??=[];links[federation]??=new Set()
   state.forEach((a,i)=>{if(a.fed){r.places.add(i);now[federation].push(i)}})
   if(body.includes('联邦')||body.includes('菲麦'))people.add(federation)
  }
@@ -142,20 +142,20 @@ for(let n of Object.keys(links).sort((a,b)=>links[b].size-links[a].size).sort((a
  let score=c=>Math.min(500,...used.map(v=>dist(c,v)))
  colors[n]=pool.slice().sort((a,b)=>score(b)-score(a))[0]
 }
-Object.assign(colors,{爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
+Object.assign(colors,{菲麦联邦:'#316785',混朝:'#879f6b',沌朝:'#7698bd',瞿朝:'#c78050',天和王国:'#549e93',昆里神圣帝国:'#bf8059',爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
 for(let k of Object.keys(links).filter(k=>k.includes('@'))){
  let [name,master]=k.split('@'),used=[...links[k]].map(n=>colors[n]).filter(Boolean)
  let score=v=>Math.min(...used.map(q=>dist(q,v)),500)
  colors[k]=[.35,.65,.49,.22,.72,.58,.41,.28,.53,.77].map(f=>tint(colors[master],f)).sort((a,b)=>score(b)-score(a))[0]
 }
 const fedHues=['#a0ccda','#6894bd','#84b6b0','#b7cbe4','#6a9c9e','#5884a5','#87b6d7','#bfdee0']
-colors[federation]='#316785'
+Object.assign(colors,{'混朝@北英铁奴':'#bbc88c','沌朝@菲麦联邦':'#a0b8db','瞿朝@菲麦联邦':'#e6c093','嫀朝@菲麦联邦':'#afcfce'})
 for(const [j,n] of ['麦斯','菲麦','菲塞斯','弥塞兰','维勒安','绍国','百足国','雷谷国'].entries())colors[n+'@'+federation]=fedHues[j]
 const times=new Set(events.map(e=>e.t))
 function stride(y){return y<-4000?100:y<-2200?50:y<-1000?10:y<-494?5:1}
 for(let i=-5276;i<0;i+=stride(i))times.add(time(i))
 for(let y=-494;y<0;y++)times.add(y*100)
-for(let y=1;y<=407;y++)times.add(time(y))
+for(let y=1;y<=443;y++)times.add(time(y))
 for(let e of events)times.add(time(year(e.t)))
 
 // Retain each original id for its seat. Partition the same raster used by hit tests.
@@ -299,7 +299,11 @@ for(let k=1;k<events.length;k++){
  const e=events[k],prev=events[k-1],groups=new Map(),story=e.title+e.body
  const raid=/(?:直捣|直取|直袭|突袭|奔袭)(?:首都|京师|都城|珂都)/.test(story)
  const reorganization=/^(歼山四十七国|奕林二十八国|碧湖十三国|洛谷十二国|疾灵之灾)$/.test(e.title)
- const war=!reorganization&&(raid||e.ids.some(i=>prev.s[i].occ||e.s[i].occ)||/战|攻|兵|军|陷|围|伐|征服|东征|西征|南征|北征|兼并|入侵|突袭|起义|收复|失守|吞并|击败|攻克|夺取|登陆|占领|进占|北撤|撤退|溃败|平定|覆亡|推翻/.test(story))
+ // Later entries explicitly distinguish conquests from transfers by treaty.
+ const transfer=/和约|建立|初建|立国|划界|停战/.test(e.title)
+ const campaign=e.ids.some(i=>e.s[i].occ||prev.s[i].occ)||
+  /陷落|并帐|降帐|覆亡|三井归一|总督复署|西征军覆没|伏里河溃退|东军夺矿/.test(e.title)
+ const war=e.t>40709?campaign&&!transfer:!reorganization&&(raid||e.ids.some(i=>prev.s[i].occ||e.s[i].occ)||/战|攻|兵|军|陷|围|伐|征服|东征|西征|南征|北征|兼并|入侵|突袭|起义|收复|失守|吞并|击败|攻克|夺取|登陆|占领|进占|北撤|撤退|溃败|平定|覆亡|推翻/.test(story))
  const treaty=/和议|停战|议和|和约|割让|接受三地|接受通行条约|签订协议|签署协议|划界/.test(story)
  const surviving=new Set(e.s.map(a=>a.n)),parties=new Set()
  for(let i of e.ids)for(let a of [prev.control[i],e.s[i]]){parties.add(a.n);parties.add(key(a))}
@@ -309,6 +313,8 @@ for(let k=1;k<events.length;k++){
    if(!groups.has(army))groups.set(army,[])
    groups.get(army).push(...counties[i])
   }
+  // New timeline records specify the complete legal status at each milestone.
+  if(e.t>40709&&e.ids.includes(i))return target
   const agreed=treaty&&((parties.has(old.n)&&parties.has(army))||
    (story.includes(old.n)&&story.includes(army)))
   const restored=selfRule(e,target)
@@ -325,6 +331,13 @@ for(let k=1;k<events.length;k++){
   const r=records[army]
   if(r?.start<e.t)start=Math.max(start,r.start)
   else start=Math.max(start,prev.t)
+  if(e.t>40709){
+   // Keep new wars out of the previous volume and the years of truce.
+   start=Math.max(start,40709,monthDate(monthNumber(e.t)-5))
+   if(e.t>=42301&&e.t<=42311)start=Math.max(start,42301)
+   if(e.t===40906)start=40902
+   if(e.t===44303)start=44300
+  }
   let dates=campaignDates(start,e.t,waves.length-1,seed)
   if(!dates.length)continue
   let front={army,end:e.t,dates,waves,goal:e.s,event:e,title:e.title}
@@ -353,8 +366,8 @@ function layout(){
 }
 function center(){
  let local=mode=='home',micro=local&&S[59].n&&T<20602
- X=local?micro?461:T>=20602?445:428:446;Y=local?micro?219:T>=20602?296:252:286
- scale=Math.min(W/(local?micro?84:235:898),H/(local?micro?78:T>=20602?265:214:590));draw()
+ X=local?micro?461:T>=43100?500:T>=20602?445:428:446;Y=local?micro?219:T>=43100?340:T>=20602?296:252:286
+ scale=Math.min(W/(local?micro?84:T>=43100?340:235:898),H/(local?micro?78:T>=43100?395:T>=20602?265:214:590));draw()
 }
 function mapPoint(x,y){return [(x-X)*scale+W/2,(y-Y)*scale+H/2]}
 const labelFlags={realm:true,land:true,place:true,sea:true}
@@ -420,7 +433,7 @@ function draw(fast=false){
  }
  let groups={}
  for(let i of areas)if(S[i].n)(groups[key(S[i])]??=[]).push(i)
- const capitals={爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
+ const capitals={混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
  for(const [n,arr] of Object.entries(groups)){
   let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
  }
@@ -430,7 +443,7 @@ function draw(fast=false){
    text(name,x,y,sc<.7?13:19,'#48554b',600,'#faf3dbcc')
   }
  }
- if(labelFlags.realm&&T>=32400&&sc>1.3&&sc<6)text('菲 麦 联 邦',...mapPoint(324,250),Math.min(sc*6+6,22),'#16445b')
+ if(labelFlags.realm&&T>=32400&&sc>1.3&&sc<6&&!S.some(a=>a.n===federation))text('菲 麦 联 邦',...mapPoint(324,250),Math.min(sc*6+6,22),'#16445b')
  let ordered=Object.entries(groups).sort(([a,p],[b,q])=>(b===selected)-(a===selected)||q.length-p.length)
  if(labelFlags.realm)for(let [n,arr] of ordered){
  let i=arr.find(i=>S[i].n===n)??arr[0],[x,y]=mapPoint(P[i][1],P[i][2])
