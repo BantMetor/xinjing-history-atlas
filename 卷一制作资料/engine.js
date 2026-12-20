@@ -86,7 +86,7 @@ function fillLand(c,d){
    // Trace only the inside edge of each bloc, including its coastline.
    const u=union[a]
    if(u){
-    const r=unit*3
+    const r=unit*2
     if(i>=r&&union[cells[k-r]]!==u||i+r<w&&union[cells[k+r]]!==u||
        j>=r&&union[cells[k-r*w]]!==u||j+r<h&&union[cells[k+r*w]]!==u)col=0xff000000
    }
