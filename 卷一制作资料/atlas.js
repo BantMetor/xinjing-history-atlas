@@ -150,7 +150,6 @@ $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(.72)
 const cv=$('cv'),tip=$('tip'),pts=new Map()
 function hit(x,y){
  let gx=X+(x-W/2)/scale,gy=Y+(y-H/2)/scale
- if(((gx-450.5)/2.45)**2+((gy-218.7)/3.3)**2<1)return
  let label=labels.find(([[a,b,l,r]])=>x>a&&x<l&&y>b&&y<r)
  let i=regionAt(gx,gy);return i==null?undefined:(label&&scale<4&&key(S[i])===key(S[label[1]])?label[1]:i)
 }

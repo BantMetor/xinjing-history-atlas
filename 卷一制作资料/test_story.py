@@ -29,6 +29,20 @@ with sync_playwright() as w:
  let s=dynasty(n)
  if(!s.includes('class="reg"')||s.includes('公元0年')||s.includes('undefined'))failures.push(n)}
  return failures}"""))
+ # Anlino belongs to the member state, while its southern neighbor stays independent.
+ assert ev("!mapState(33100)[120].fed&&events.filter(e=>e.t>=33200).every(e=>e.s[120].fed===federation&&!e.s[10].fed)")
+ assert ev("P.every(([,x,y])=>!inBiLake(x,y))&&regionAt(450.5,218.7)==null")
+ assert ev("""()=>{let k=336*3*2700+335*3
+ if(worldGrid[k]||ocean[k]||!ocean[0])return false
+ X=335;Y=336;scale=14;draw()
+ let shore=0,w=ctx.canvas.width
+ for(let k=2*w;k<cells.length-2*w;k++){
+  if(!cells[k]||!S[cells[k]-1].fed)continue
+  if(inlandWater[k-1]||inlandWater[k+1]||inlandWater[k-w]||inlandWater[k+w]){
+   shore++;if(pixels[k]===0xff000000)return false
+  }
+ }
+ center();return shore>0}""")
  p.click('#jump');p.select_option('#bc','1');p.fill('#num','347');p.click('#dateform button:last-child')
  assert ev("T===34700")
  p.click('button[data-zone="西"]');p.click('[data-t="34704"]')

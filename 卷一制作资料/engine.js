@@ -15,14 +15,43 @@ function raster(p,i){
  p[4]=''
 }
 P.forEach(raster)
+// Use the same rotated ellipse for the painted lake, selection and both land rasters.
+const lakeCos=Math.cos(.55),lakeSin=Math.sin(.55)
+function inBiLake(x,y){
+ x-=450.5;y-=218.7
+ return ((x*lakeCos+y*lakeSin)/2.45)**2+((y*lakeCos-x*lakeSin)/3.3)**2<=1
+}
+function cutLake(grid,w,d,ox,oy){
+ for(let y=(215-oy)*d;y<(223-oy)*d;y++)for(let x=(447-ox)*d;x<(454-ox)*d;x++){
+  if(inBiLake(ox+(x+.5)/d,oy+(y+.5)/d))grid[y*w+x]=0
+ }
+}
+cutLake(worldGrid,2700,3,0,0)
+cutLake(keGrid,840,12,430,175)
+// Water connected to the map edge is sea. Classify once, independent of the viewport.
+const ocean=(()=>{
+ const w=2700,n=worldGrid.length,seen=new Uint8Array(n),queue=new Uint32Array(n)
+ let head=0,end=0
+ function visit(k){if(!worldGrid[k]&&!seen[k]){seen[k]=1;queue[end++]=k}}
+ for(let x=0;x<w;x++){visit(x);visit(n-w+x)}
+ for(let y=0;y<n;y+=w){visit(y);visit(y+w-1)}
+ while(head<end){
+  const k=queue[head++]
+  if(k%w)visit(k-1)
+  if(k%w!==w-1)visit(k+1)
+  if(k>=w)visit(k-w)
+  if(k<n-w)visit(k+w)
+ }
+ return seen
+})()
 function regionAt(x,y){
- if(x<0||x>=900||y<0||y>=600)return
+ if(x<0||x>=900||y<0||y>=600||inBiLake(x,y))return
  let id=worldGrid[Math.floor(y*3)*2700+Math.floor(x*3)]
  if(S[59].n&&(parentId[id-1]===33||parentId[id-1]===34))id=keGrid[Math.floor((y-175)*12)*840+Math.floor((x-430)*12)]
  if(id)return id-1
 }
 const packed=s=>0xff000000|parseInt(s.slice(5),16)<<16|parseInt(s.slice(3,5),16)<<8|parseInt(s.slice(1,3),16)
-let surface,pixels,cells,viewKey='',prevState,prevPaint
+let surface,pixels,cells,inlandWater,viewKey='',prevState,prevPaint
 
 function unionOf(a,t){
  if(a.fed)return a.fed
@@ -34,7 +63,7 @@ function fillLand(c,d){
  const w=c.canvas.width,h=c.canvas.height,local=S[59].n,ds=scale*d
  const pos=[w,h,ds,X,Y,!!local].join('/')
  if(!surface||surface.width!==w||surface.height!==h){
-  surface=c.createImageData(w,h);pixels=new Uint32Array(surface.data.buffer);cells=new Uint16Array(w*h)
+  surface=c.createImageData(w,h);pixels=new Uint32Array(surface.data.buffer);cells=new Uint16Array(w*h);inlandWater=new Uint8Array(w*h)
  }
  if(viewKey!==pos){
   viewKey=pos
@@ -49,6 +78,7 @@ function fillLand(c,d){
     let id=row<0||row>=worldGrid.length||xs[i]<0||xs[i]>=2700?0:worldGrid[row+xs[i]]
     if(local&&(parentId[id-1]===33||parentId[id-1]===34))id=keGrid[row2+fine[i]]
     cells[k]=id
+    inlandWater[k]=!id&&xs[i]>=0&&xs[i]<2700&&row>=0&&row<worldGrid.length&&!ocean[row+xs[i]]
    }
   }
  }
@@ -83,12 +113,12 @@ function fillLand(c,d){
     else if(realm[a]&&(slim||a>=60&&a<=71))col=0xff000000|((col&0xfefefe)>>1)+0x30302c
    }
    if(!cells[k+1]||!cells[k+w])col=active[a]?highlight:0xff7c8170
-   // Trace only the inside edge of each bloc, including its coastline.
+   // Keep a thin lake shore even when the surrounding land belongs to a bloc.
    const u=union[a]
    if(u){
     const r=unit*2
-    if(i>=r&&union[cells[k-r]]!==u||i+r<w&&union[cells[k+r]]!==u||
-       j>=r&&union[cells[k-r*w]]!==u||j+r<h&&union[cells[k+r*w]]!==u)col=0xff000000
+    if(i>=r&&!inlandWater[k-r]&&union[cells[k-r]]!==u||i+r<w&&!inlandWater[k+r]&&union[cells[k+r]]!==u||
+       j>=r&&!inlandWater[k-r*w]&&union[cells[k-r*w]]!==u||j+r<h&&!inlandWater[k+r*w]&&union[cells[k+r*w]]!==u)col=0xff000000
    }
    pixels[k]=col
   }
@@ -428,6 +458,7 @@ function draw(fast=false){
  const boxes=[[W-(innerWidth<=820?90:200),0,W,60],[0,0,Math.min(205,W*.52),62],[0,H-53,Math.min(335,W*.72),H],[W-60,H-145,W,H]]
  function text(str,x,y,size,color='#243531',weight=700,halo='#fff9dfc9'){
  pen.font=weight+' '+size+'px SimSun,serif';let w=pen.measureText(str).width/2+3,h=size*.61
+ if(str.endsWith('县')&&Math.abs(x-W/2+(X-450.5)*sc)<w+2.8*sc&&Math.abs(y-H/2+(Y-218.7)*sc)<h+3.2*sc)return false
  if(x-w<1||x+w>W||y-h<1||y+h>H||boxes.some(([a,b,l,r])=>x+w>a&&x-w<l&&y+h>b&&y-h<r))return false
  boxes.push([x-w,y-h,x+w,y+h]);pen.textAlign='center';pen.textBaseline='middle';pen.lineJoin='round';pen.lineWidth=3;pen.strokeStyle=halo;pen.strokeText(str,x,y);pen.fillStyle=color;pen.fillText(str,x,y);return true
  }

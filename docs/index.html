@@ -283,7 +283,7 @@ footer{border-top:1px solid #ada791;background:#f6f2e7;padding:0 26px 15px;z-ind
 320 - 女帝南巡 徐嫒明依嫡长继承制即位，成为信竞第一位女帝。南部军队继续扩编，渠廷以互市和入贡联结氐族与南疆首领。
 324 19*菲麦联邦,159*菲麦联邦,160*菲麦联邦,161*菲麦联邦,162*菲麦联邦,20*菲麦联邦,163*菲麦联邦,164*菲麦联邦,165*菲麦联邦,166*菲麦联邦,21*菲麦联邦,167*菲麦联邦,168*菲麦联邦,169*菲麦联邦,170*菲麦联邦 菲麦联邦成立 麦斯、菲麦、菲塞斯缔结共同外交条约。各成员自行立法、选立统治者并保有军队，对外宣战须由联邦会议通过。
 328 18骆鹄,154骆鹄,155骆鹄,156骆鹄,157骆鹄,158骆鹄,132!骆鹄 草场再分 骆鹄夺回帖朔和昆罗草甸，反攻白毡台。洛绒许诺将寒洋商税分给汀格黎，换取北部援军。
-332 22*菲麦联邦,171*菲麦联邦,172*菲麦联邦,173*菲麦联邦,174*菲麦联邦,175*菲麦联邦,9*菲麦联邦,115*菲麦联邦,116*菲麦联邦,119*菲麦联邦 陆桥入盟 弥塞兰与维勒安加入联邦，西境抵达勒元，南至大宛。成员各自控制关口，联邦为战争储存粮食与军马。
+332 22*菲麦联邦,171*菲麦联邦,172*菲麦联邦,173*菲麦联邦,174*菲麦联邦,175*菲麦联邦,9*菲麦联邦,115*菲麦联邦,116*菲麦联邦,119*菲麦联邦,120*菲麦联邦 陆桥入盟 弥塞兰与维勒安加入联邦，西境抵达勒元，南至大宛。成员各自控制关口，联邦为战争储存粮食与军马。
 336 35渠朝,205渠朝,206渠朝,42~渠朝,219~渠朝,220~渠朝,44~渠朝,223~渠朝,45~渠朝,224~渠朝,225~渠朝,47~渠朝,227~渠朝 碣岛开辟 徐与祈组织勘查半岛深处，林区纳入渠朝。氐、闽、南疆和广阳各部先后称臣，仍保留自己的首领与土地。
 336.8 56骇斯特瑞,246骇斯特瑞,247骇斯特瑞,248骇斯特瑞,249骇斯特瑞,250骇斯特瑞,58骇斯特瑞,257骇斯特瑞,258骇斯特瑞,259骇斯特瑞,260骇斯特瑞,261骇斯特瑞,262骇斯特瑞 非岛第二次统一 般悔船队在海峡战败，北岸诸港交出征船权。骇斯特瑞完成第二次统一，结束一百八十余年的割据。海军和商税机构留在南岸。
 341 31*菲麦联邦,201*菲麦联邦,202*菲麦联邦,36*菲麦联邦,207*菲麦联邦,208*菲麦联邦,37*菲麦联邦,209*菲麦联邦,210*菲麦联邦 东部三地入盟 绍、百足、雷谷以共同保护商路为条件加入菲麦。三地军队由本地统治者指挥，联邦有权在战争时征调援军。
@@ -454,14 +454,43 @@ function raster(p,i){
  p[4]=''
 }
 P.forEach(raster)
+// Use the same rotated ellipse for the painted lake, selection and both land rasters.
+const lakeCos=Math.cos(.55),lakeSin=Math.sin(.55)
+function inBiLake(x,y){
+ x-=450.5;y-=218.7
+ return ((x*lakeCos+y*lakeSin)/2.45)**2+((y*lakeCos-x*lakeSin)/3.3)**2<=1
+}
+function cutLake(grid,w,d,ox,oy){
+ for(let y=(215-oy)*d;y<(223-oy)*d;y++)for(let x=(447-ox)*d;x<(454-ox)*d;x++){
+  if(inBiLake(ox+(x+.5)/d,oy+(y+.5)/d))grid[y*w+x]=0
+ }
+}
+cutLake(worldGrid,2700,3,0,0)
+cutLake(keGrid,840,12,430,175)
+// Water connected to the map edge is sea. Classify once, independent of the viewport.
+const ocean=(()=>{
+ const w=2700,n=worldGrid.length,seen=new Uint8Array(n),queue=new Uint32Array(n)
+ let head=0,end=0
+ function visit(k){if(!worldGrid[k]&&!seen[k]){seen[k]=1;queue[end++]=k}}
+ for(let x=0;x<w;x++){visit(x);visit(n-w+x)}
+ for(let y=0;y<n;y+=w){visit(y);visit(y+w-1)}
+ while(head<end){
+  const k=queue[head++]
+  if(k%w)visit(k-1)
+  if(k%w!==w-1)visit(k+1)
+  if(k>=w)visit(k-w)
+  if(k<n-w)visit(k+w)
+ }
+ return seen
+})()
 function regionAt(x,y){
- if(x<0||x>=900||y<0||y>=600)return
+ if(x<0||x>=900||y<0||y>=600||inBiLake(x,y))return
  let id=worldGrid[Math.floor(y*3)*2700+Math.floor(x*3)]
  if(S[59].n&&(parentId[id-1]===33||parentId[id-1]===34))id=keGrid[Math.floor((y-175)*12)*840+Math.floor((x-430)*12)]
  if(id)return id-1
 }
 const packed=s=>0xff000000|parseInt(s.slice(5),16)<<16|parseInt(s.slice(3,5),16)<<8|parseInt(s.slice(1,3),16)
-let surface,pixels,cells,viewKey='',prevState,prevPaint
+let surface,pixels,cells,inlandWater,viewKey='',prevState,prevPaint
 
 function unionOf(a,t){
  if(a.fed)return a.fed
@@ -473,7 +502,7 @@ function fillLand(c,d){
  const w=c.canvas.width,h=c.canvas.height,local=S[59].n,ds=scale*d
  const pos=[w,h,ds,X,Y,!!local].join('/')
  if(!surface||surface.width!==w||surface.height!==h){
-  surface=c.createImageData(w,h);pixels=new Uint32Array(surface.data.buffer);cells=new Uint16Array(w*h)
+  surface=c.createImageData(w,h);pixels=new Uint32Array(surface.data.buffer);cells=new Uint16Array(w*h);inlandWater=new Uint8Array(w*h)
  }
  if(viewKey!==pos){
   viewKey=pos
@@ -488,6 +517,7 @@ function fillLand(c,d){
     let id=row<0||row>=worldGrid.length||xs[i]<0||xs[i]>=2700?0:worldGrid[row+xs[i]]
     if(local&&(parentId[id-1]===33||parentId[id-1]===34))id=keGrid[row2+fine[i]]
     cells[k]=id
+    inlandWater[k]=!id&&xs[i]>=0&&xs[i]<2700&&row>=0&&row<worldGrid.length&&!ocean[row+xs[i]]
    }
   }
  }
@@ -522,12 +552,12 @@ function fillLand(c,d){
     else if(realm[a]&&(slim||a>=60&&a<=71))col=0xff000000|((col&0xfefefe)>>1)+0x30302c
    }
    if(!cells[k+1]||!cells[k+w])col=active[a]?highlight:0xff7c8170
-   // Trace only the inside edge of each bloc, including its coastline.
+   // Keep a thin lake shore even when the surrounding land belongs to a bloc.
    const u=union[a]
    if(u){
     const r=unit*2
-    if(i>=r&&union[cells[k-r]]!==u||i+r<w&&union[cells[k+r]]!==u||
-       j>=r&&union[cells[k-r*w]]!==u||j+r<h&&union[cells[k+r*w]]!==u)col=0xff000000
+    if(i>=r&&!inlandWater[k-r]&&union[cells[k-r]]!==u||i+r<w&&!inlandWater[k+r]&&union[cells[k+r]]!==u||
+       j>=r&&!inlandWater[k-r*w]&&union[cells[k-r*w]]!==u||j+r<h&&!inlandWater[k+r*w]&&union[cells[k+r*w]]!==u)col=0xff000000
    }
    pixels[k]=col
   }
@@ -867,6 +897,7 @@ function draw(fast=false){
  const boxes=[[W-(innerWidth<=820?90:200),0,W,60],[0,0,Math.min(205,W*.52),62],[0,H-53,Math.min(335,W*.72),H],[W-60,H-145,W,H]]
  function text(str,x,y,size,color='#243531',weight=700,halo='#fff9dfc9'){
  pen.font=weight+' '+size+'px SimSun,serif';let w=pen.measureText(str).width/2+3,h=size*.61
+ if(str.endsWith('县')&&Math.abs(x-W/2+(X-450.5)*sc)<w+2.8*sc&&Math.abs(y-H/2+(Y-218.7)*sc)<h+3.2*sc)return false
  if(x-w<1||x+w>W||y-h<1||y+h>H||boxes.some(([a,b,l,r])=>x+w>a&&x-w<l&&y+h>b&&y-h<r))return false
  boxes.push([x-w,y-h,x+w,y+h]);pen.textAlign='center';pen.textBaseline='middle';pen.lineJoin='round';pen.lineWidth=3;pen.strokeStyle=halo;pen.strokeText(str,x,y);pen.fillStyle=color;pen.fillText(str,x,y);return true
  }
@@ -1061,7 +1092,6 @@ $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(.72)
 const cv=$('cv'),tip=$('tip'),pts=new Map()
 function hit(x,y){
  let gx=X+(x-W/2)/scale,gy=Y+(y-H/2)/scale
- if(((gx-450.5)/2.45)**2+((gy-218.7)/3.3)**2<1)return
  let label=labels.find(([[a,b,l,r]])=>x>a&&x<l&&y>b&&y<r)
  let i=regionAt(gx,gy);return i==null?undefined:(label&&scale<4&&key(S[i])===key(S[label[1]])?label[1]:i)
 }
