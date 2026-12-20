@@ -69,10 +69,10 @@ function panel(){
  html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元407年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
  if(n===federation)html+='<h3>自治成员</h3><p>共同外交，各自保有军队、统治者和法律。</p>'+[...new Set(S.filter(x=>x.fed).map(x=>x.n))].map(x=>tag(x)).join('')
  if(S.some(x=>x.n===n&&x.fed))html+='<p>自治成员 · '+tag(federation)+'</p>'
- if(a.occ)html+='<p>'+P[place][0]+' · 战时占领</p>原属'+tag(a.n,place)+'占领'+tag(a.occ,place)
+ if(a.occ)html+='<p>'+town(place)+' · 战时占领</p>原属'+tag(a.n,place)+'占领'+tag(a.occ,place)
  if(sub)html+='<p>宗主国 '+tag(sub)+'</p>'
  if(west.includes(n)&&T>=-6300&&T<12001)html+='<p>信竞联盟 · 西部七国</p>'
- html+='<h3>辖区与都邑 · '+ids.length+'</h3>'+ids.map(i=>'<button class="tag" data-loc="'+i+'">'+town(i)+(i===place?' ◎':'')+(S[i].occ?' · 争夺中':'')+'</button>').join('')
+ html+='<h3>县与治所 · '+ids.length+'</h3>'+ids.map(i=>'<button class="tag" data-loc="'+i+'">'+town(i)+(i===place?' ◎':'')+(S[i].occ?' · 争夺中':'')+'</button>').join('')
  let subjects=[...new Set(S.filter(x=>x.v==n).map(x=>x.n))]
  if(subjects.length)html+='<p>附属政权</p>'+subjects.map(x=>tag(x)).join('')
  let keyEvents=r.events.filter(e=>e.ids.some(i=>r.places.has(i)))
@@ -92,11 +92,11 @@ function panel(){
 }
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶'}
 function set(t,reset=false){
- let old=!!S?.[59].n,wideShift=(T>=20602)!=(t>=20602);T=t;S=events[indexAt(t)].s
+ let old=!!S?.[59].n,wideShift=(T>=20602)!=(t>=20602);T=t;S=mapState(t)
  if(!steps.includes(t)){steps.push(t);steps.sort((a,b)=>a-b)}
  $('slider').max=steps.length-1;$('slider').value=steps.indexOf(t)
  $('stamp').textContent=date(t);$('jump').textContent=date(t)+' ⌄';$('era').textContent=ages[phase(t)][1]+(phase(t)<5?'时代':'')
- $('step').textContent=year(t)<-494?'约 '+stride(year(t))+' 年一步 · 逢大事停靠':'逐年推进 · 大事按月'
+ $('step').textContent=activeFronts(t).length?'战线推演 · '+activeFronts(t).length+' 路推进':year(t)<-494?'约 '+stride(year(t))+' 年一步 · 逢大事停靠':'逐年推进 · 大事按月'
  for(let [i,b] of [...$('ages').children].entries())b.classList.toggle('active',i===phase(t))
  $('world').classList.toggle('active',mode=='world');$('home').classList.toggle('active',mode=='home')
  const strip=$('ages'),act=strip.querySelector('.active')
@@ -144,7 +144,7 @@ function hit(x,y){
  let gx=X+(x-W/2)/scale,gy=Y+(y-H/2)/scale
  if(((gx-450.5)/2.45)**2+((gy-218.7)/3.3)**2<1)return
  let label=labels.find(([[a,b,l,r]])=>x>a&&x<l&&y>b&&y<r)
- let i=regionAt(gx,gy);return i==null?undefined:(label&&key(S[i])===key(S[label[1]])?label[1]:i)
+ let i=regionAt(gx,gy);return i==null?undefined:(label&&scale<4&&key(S[i])===key(S[label[1]])?label[1]:i)
 }
 let dragged=false,total=0
 cv.onwheel=e=>{e.preventDefault();tip.hidden=true;magnify(Math.exp(-e.deltaY*.0013),e.offsetX,e.offsetY)}

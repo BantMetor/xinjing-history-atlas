@@ -1,6 +1,6 @@
 const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
-const year=t=>Math.floor(t/100),date=t=>(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
-const microId=i=>i>=59&&i<71;const events=[],records={},links={};
+const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
+const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
 // Rasterize orthogonal map paths once. Cell 0 means water, others use district ID + 1.
 const worldGrid=new Uint16Array(2700*1800),keGrid=new Uint16Array(840*960)
 function raster(p,i){
@@ -18,12 +18,18 @@ P.forEach(raster)
 function regionAt(x,y){
  if(x<0||x>=900||y<0||y>=600)return
  let id=worldGrid[Math.floor(y*3)*2700+Math.floor(x*3)]
- if(S[59].n&&(id===34||id===35))id=keGrid[Math.floor((y-175)*12)*840+Math.floor((x-430)*12)]
+ if(S[59].n&&(parentId[id-1]===33||parentId[id-1]===34))id=keGrid[Math.floor((y-175)*12)*840+Math.floor((x-430)*12)]
  if(id)return id-1
 }
 const packed=s=>0xff000000|parseInt(s.slice(5),16)<<16|parseInt(s.slice(3,5),16)<<8|parseInt(s.slice(1,3),16)
 let surface,pixels,cells,viewKey='',prevState,prevPaint
-const paint=new Uint32Array(P.length+1),stripe=paint.slice(),realm=new Uint16Array(P.length+1),active=new Uint8Array(P.length+1)
+
+function unionOf(a,t){
+ if(a.fed)return a.fed
+ if(/邦联|联邦/.test(a.n)||a.n==='灵秦联盟')return a.n
+ if(t>=101&&t<13800&&west.includes(a.n))return '信竞联盟'
+ if(t>=-201000&&t< -145700&&['单基邑','弗基邑','任基邑'].includes(a.n))return '三邑联盟'
+}
 function fillLand(c,d){
  const w=c.canvas.width,h=c.canvas.height,local=S[59].n,ds=scale*d
  const pos=[w,h,ds,X,Y,!!local].join('/')
@@ -41,15 +47,18 @@ function fillLand(c,d){
    const y=Y+(j+.5-h/2)/ds,row=Math.floor(y*3)*2700,row2=Math.floor((y-175)*12)*840
    for(let i=0;i<w;i++,k++){
     let id=row<0||row>=worldGrid.length||xs[i]<0||xs[i]>=2700?0:worldGrid[row+xs[i]]
-    if(local&&(id===34||id===35))id=keGrid[row2+fine[i]]
+    if(local&&(parentId[id-1]===33||parentId[id-1]===34))id=keGrid[row2+fine[i]]
     cells[k]=id
    }
   }
  }
- const keys=new Map()
+ const keys=new Map(),unions=new Map(),union=new Uint16Array(P.length+1)
  for(let i=0;i<P.length;i++){
   let a=S[i],n=key(a)
   if(n&&!keys.has(n))keys.set(n,keys.size+1)
+  const bloc=unionOf(a,T)
+  if(bloc&&!unions.has(bloc))unions.set(bloc,unions.size+1)
+  union[i+1]=unions.get(bloc)||0
   realm[i+1]=keys.get(n)||0
   active[i+1]=!!selected&&n===selected
   paint[i+1]=packed(colors[code(a)]||'#ebe6d3')
@@ -60,14 +69,27 @@ function fillLand(c,d){
   for(let i=0;i<w;i++,k++){
    const a=cells[k]
    if(!a){pixels[k]=0;continue}
-   let col=stripe[a]&&((i+j)%(unit*8)<3*unit)?stripe[a]:paint[a]
+   let col=stripe[a]&&(j%(unit*8)<3*unit)?stripe[a]:paint[a]
    const b=i>=unit?cells[k-unit]:a,f=j>=unit?cells[k-pitch]:a
    if(a!==b||a!==f){
-    if(active[a]||active[b]||active[f])col=highlight
+    if(parentId[a-1]===parentId[b-1]&&parentId[a-1]===parentId[f-1]&&realm[a]===realm[b]&&realm[a]===realm[f]){
+     // Short, faint strokes on internal boundaries only.
+     if(scale>4&&((a!==b&&j%(9*unit)<3*unit)||(a!==f&&i%(9*unit)<3*unit))){
+      col=0xff000000|((col&0xffffff)-((col&0xf8f8f8)>>>3))
+     }
+    }
+    else if(active[a]||active[b]||active[f])col=highlight
     else if(realm[a]!==realm[b]||realm[a]!==realm[f])col=0xff514b40
     else if(realm[a]&&(slim||a>=60&&a<=71))col=0xff000000|((col&0xfefefe)>>1)+0x30302c
    }
    if(!cells[k+1]||!cells[k+w])col=active[a]?highlight:0xff7c8170
+   // Trace only the inside edge of each bloc, including its coastline.
+   const u=union[a]
+   if(u){
+    const r=unit*3
+    if(i>=r&&union[cells[k-r]]!==u||i+r<w&&union[cells[k+r]]!==u||
+       j>=r&&union[cells[k-r*w]]!==u||j+r<h&&union[cells[k+r*w]]!==u)col=0xff000000
+   }
    pixels[k]=col
   }
  }
@@ -95,7 +117,7 @@ for(let line of raw.trim().split(/\r?\n/)){
  if(t===-49398)state[33]=state[34]={}
  if(ops!='-')for(let op of ops.split(',')){
  let [,i,f,n]=op.match(/^(\d+)([~!*]?)(.+)$/);i=+i;ids.push(i);let a=state[i];people.add(a.n);people.add(a.occ);people.add(a.v);people.add(a.fed)
- state[i]=n==='未辟'?{}:f==='*'?{...a,fed:n}:f=='~'?{...a,v:n=='自由'?null:n}:f=='!'?{...a,occ:n}:{n}
+ state[i]=n==='未辟'?{}:f==='*'?{...a,fed:n}:f=='~'?{...a,v:n=='自由'?null:n}:f=='!'?{...a,occ:n===a.n?null:n}:{n}
  if(n!='自由')people.add(n)
  }
  let e={t,title,body,ids,zone:zones[when],s:state.slice()};events.push(e)
@@ -135,6 +157,193 @@ for(let i=-5276;i<0;i+=stride(i))times.add(time(i))
 for(let y=-494;y<0;y++)times.add(y*100)
 for(let y=1;y<=407;y++)times.add(time(y))
 for(let e of events)times.add(time(year(e.t)))
+
+// Retain each original id for its seat. Partition the same raster used by hit tests.
+const counties=P.map((_,i)=>[i]),neighbors=[]
+// Keep county names unique and stable through changes of government.
+const usedNames=new Set(P.map(p=>p[0].replace(/县$/,'')))
+const endings='川阳阴原陵津安宁浦林台溪岭泽洛山平关渡泉城野海江河谷岚湾洲湖源岗坡桥塘渚港亭岩岑沙潭雪岳松竹石峰梁池岬'
+function countyName(i,id){
+ const roots=[...new Set((P[i][0]+'东南西北云青白长清新明永').replace(/[^一-龥]|[市县国]/g,''))]
+ for(let j=0;j<endings.length;j++)for(let k=0;k<roots.length;k++){
+  let a=roots[k],b=endings[(id*17+j)%endings.length]
+  if(a!==b&&!usedNames.has(a+b)){
+   usedNames.add(a+b)
+   return a+b+'县'
+  }
+ }
+ throw Error('县名不足 '+i)
+}
+function subdivide(grid,w,d,ox,oy){
+ const samples=counties.map(()=>[]),seeds=counties.map(()=>[])
+ for(let k=0;k<grid.length;k++)if(grid[k])samples[grid[k]-1].push(k)
+ for(let i=0;i<baseCount;i++){
+  const cells=samples[i],pts=seeds[i]
+  if(!cells.length)continue
+  pts.push([(P[i][1]-ox)*d,(P[i][2]-oy)*d,i])
+  // Farthest point sampling on a bounded, evenly spaced subset.
+  while(pts.length<9){
+   let best=16,u,v
+   for(let j=0;j<cells.length;j+=Math.ceil(cells.length/512)){
+    let k=cells[j],x=k%w+.5,y=Math.floor(k/w)+.5
+    let dist=Math.min(...pts.map(([a,b])=>(x-a)**2+(y-b)**2))
+    if(dist>best){best=dist;u=x;v=y}
+   }
+   if(u==null)break
+   let id=P.length
+   pts.push([u,v,id]);parentId.push(i);counties[i].push(id)
+   P.push([countyName(i,id),ox+u/d,oy+v/d,0,'',P[i][5]])
+  }
+  for(let k of cells){
+   let x=k%w+.5,y=Math.floor(k/w)+.5,best=Infinity
+   for(let j=0;j<pts.length;j++){
+    let q=pts[j],dist=(x-q[0])**2+(y-q[1])**2
+    if(dist<best){best=dist;grid[k]=q[2]+1}
+   }
+  }
+ }
+ function connect(a,b){
+  if(a&&b&&a!==b){
+   (neighbors[a-1]??=new Set()).add(b-1)
+   ;(neighbors[b-1]??=new Set()).add(a-1)
+  }
+ }
+ for(let k=0;k<grid.length;k++)if(grid[k]){
+  if(k%w)connect(grid[k],grid[k-1])
+  connect(grid[k],grid[k-w])
+ }
+}
+subdivide(worldGrid,2700,3,0,0)
+subdivide(keGrid,840,12,430,175)
+const paint=new Uint32Array(P.length+1),stripe=paint.slice(),realm=new Uint16Array(P.length+1),active=new Uint8Array(P.length+1)
+// Advance from all shared borders. For isolated landings choose the closest approach.
+function orderFront(ids,army,before){
+ let left=new Set(ids),queue=[],sources=[]
+ for(let i=0;i<P.length;i++)if(key(before[parentId[i]])===army)sources.push(i)
+ function take(i){if(left.delete(i))queue.push(i)}
+ for(let i of sources)for(let j of neighbors[i]||[])take(j)
+ let head=0
+ while(left.size){
+  if(head===queue.length){
+   let first=left.values().next().value,best=Infinity
+   for(let i of left)for(let j of sources){
+    let d=(P[i][1]-P[j][1])**2+(P[i][2]-P[j][2])**2
+    if(d<best){best=d;first=i}
+   }
+   take(first)
+  }
+  for(let j of neighbors[queue[head++]]||[])take(j)
+ }
+ return queue
+}
+// Use local history as the lower bound. Unrelated events may share a campaign window.
+const fronts=[],lastChange=Array(baseCount).fill(events[0].t)
+const monthNumber=t=>(year(t)-(t>0?1:0))*12+Math.max(0,t-year(t)*100-1)
+function monthDate(n){
+ const y=Math.floor(n/12)
+ return time(y+(y>=0?1:0),n-12*y+1)
+}
+function campaignDates(start,end,count,seed){
+ const span=12+seed%37,finish=monthNumber(end),slots=[]
+ for(let n=finish-span;n<finish;n++){
+  let t=monthDate(n)
+  if(t>start&&t<end)slots.push(t)
+ }
+ // Between closely dated entries, subdivide the last available month.
+ if(!slots.length)slots.push(start)
+ const dates=[]
+ for(let j=0;j<count;j++){
+  let pos=j*slots.length/count,base=slots[Math.floor(pos)]
+  dates.push(base+(base===start||slots.length<count?(j+1)/(count+1):0))
+ }
+ return dates
+}
+function wavesFor(army,ids,before,seed){
+ let order=orderFront(ids,army,before),taken=new Set(),waves=[]
+ // A landing with no shared border must first secure a foothold outside the seat.
+ if(order[0]<baseCount&&counties[order[0]].length>3){
+  let seat=order[0],approach=order.filter(i=>parentId[i]===seat&&i!==seat).slice(0,2)
+  order=[...approach,...order.filter(i=>!approach.includes(i))]
+  seed-=seed%4
+ }
+ // A seat closes its district in the same wave. Skip the remaining queued counties.
+ for(let head=0;head<order.length;){
+  let batch=[],limit=2+(seed+waves.length*5)%4
+  while(head<order.length&&batch.length<limit){
+   let i=order[head++]
+   if(taken.has(i))continue
+   for(let j of i<baseCount?counties[i]:[i])if(!taken.has(j)){
+    taken.add(j);batch.push(j)
+   }
+  }
+  if(batch.length)waves.push(batch)
+ }
+ if(waves.length>1&&waves.at(-1).length===1)waves.at(-2).push(...waves.pop())
+ return waves
+}
+// Classify each receiving polity separately: a founding and an invasion
+// can occur in the same entry. Explicit military occupations stay striped.
+function selfRule(e,target){
+ if(!target.n||target.occ)return false
+ const r=records[target.n]
+ return r.start===e.t||r.gaps?.some(([,returnDate])=>returnDate===e.t)||
+  /复国|恢复独立|独立建国|三地重归联邦/.test(e.title)
+}
+function occupy(old,target){
+ const army=key(target)
+ if(!army||!old.n||army===old.n)return target
+ return {...old,occ:army}
+}
+events[0].control=events[0].s
+for(let k=1;k<events.length;k++){
+ const e=events[k],prev=events[k-1],groups=new Map(),story=e.title+e.body
+ const raid=/(?:直捣|直取|直袭|突袭|奔袭)(?:首都|京师|都城|珂都)/.test(story)
+ const reorganization=/^(歼山四十七国|奕林二十八国|碧湖十三国|洛谷十二国|疾灵之灾)$/.test(e.title)
+ const war=!reorganization&&(raid||e.ids.some(i=>prev.s[i].occ||e.s[i].occ)||/战|攻|兵|军|陷|围|伐|征服|东征|西征|南征|北征|兼并|入侵|突袭|起义|收复|失守|吞并|击败|攻克|夺取|登陆|占领|进占|北撤|撤退|溃败|平定|覆亡|推翻/.test(story))
+ const treaty=/和议|停战|议和|和约|割让|接受三地|接受通行条约|签订协议|签署协议|划界/.test(story)
+ const surviving=new Set(e.s.map(a=>a.n)),parties=new Set()
+ for(let i of e.ids)for(let a of [prev.control[i],e.s[i]]){parties.add(a.n);parties.add(key(a))}
+ e.control=e.s.map((target,i)=>{
+  const old=prev.control[i],army=key(target),changed=army!==key(old)
+  if(changed&&war&&!raid&&key(old)&&army){
+   if(!groups.has(army))groups.set(army,[])
+   groups.get(army).push(...counties[i])
+  }
+  const agreed=treaty&&((parties.has(old.n)&&parties.has(army))||
+   (story.includes(old.n)&&story.includes(army)))
+  const restored=selfRule(e,target)
+  if(!army||!old.n||army===old.n||agreed||restored||!surviving.has(old.n))return target
+  if(changed&&war||!changed&&old.occ&&target.n===army)return occupy(old,target)
+  return target
+ })
+ for(let [army,ids] of groups){
+  let seed=k*37+ids[0]*13
+  let waves=wavesFor(army,ids,prev.control,seed)
+  let start=Math.max(...ids.map(i=>lastChange[parentId[i]]))
+  // Do not let a new expedition predate the attacker's most recent restoration.
+  for(let gap of records[army]?.gaps||[])if(gap[1]<e.t)start=Math.max(start,gap[1])
+  const r=records[army]
+  if(r?.start<e.t)start=Math.max(start,r.start)
+  else start=Math.max(start,prev.t)
+  let dates=campaignDates(start,e.t,waves.length-1,seed)
+  if(!dates.length)continue
+  let front={army,end:e.t,dates,waves,goal:e.s,event:e,title:e.title}
+  fronts.push(front)
+  for(let t of dates)times.add(t)
+ }
+ for(let i=0;i<baseCount;i++)if(e.s[i]!==prev.s[i]||key(e.control[i])!==key(prev.control[i]))lastChange[i]=e.t
+}
+function activeFronts(t){return fronts.filter(f=>f.dates[0]<=t&&t<f.end)}
+function mapState(t){
+ const s=events[indexAt(t)].control,out=parentId.map(i=>s[i])
+ for(let f of activeFronts(t))for(let j=0;j<f.dates.length&&f.dates[j]<=t;j++){
+  for(let i of f.waves[j]){
+   const target=f.goal[parentId[i]]
+   out[i]=selfRule(f.event,target)?target:occupy(out[i],target)
+  }
+ }
+ return out
+}
 let steps=[...times].sort((a,b)=>a-b),T=-10400,S,mode='home',tab='feed',selected='',place=-1,timer,scale=1,X,Y,W,H,zoom=1,labels=[],areas=[]
 const indexAt=t=>events.findLastIndex(e=>e.t<=t),alive=(n,t)=>records[n].start<=t&&(!records[n].end||t<records[n].end)&&!records[n].gaps?.some(([a,b])=>a<=t&&t<b)
 function town(i){return i===206&&T>=33600?'碣堡':i===66&&T>=20602?'佢珂':i===60&&T>=20602?'珂西城':i===69&&T>=20602?'珂':P[i][0]}
@@ -175,7 +384,7 @@ function draw(fast=false){
  const id=[fast,W,H,d,scale,X,Y,selected,place,T>=-21500,relief.naturalWidth].join('/')
  if(prevState===S&&prevPaint===id)return
  prevState=S;prevPaint=id
- areas=P.map((_,i)=>i).filter(i=>!microId(i)||S[i].n).filter(i=>!S[59].n||![33,34].includes(i))
+ areas=P.map((_,i)=>i).filter(i=>!microId(i)||S[i].n).filter(i=>!S[59].n||![33,34].includes(parentId[i]))
  fillLand(c,d)
  c.setTransform(d,0,0,d,0,0);c.save();c.translate(W/2,H/2);c.scale(sc,sc);c.translate(-X,-Y)
  c.globalCompositeOperation='source-atop'
@@ -233,6 +442,7 @@ function draw(fast=false){
  }
  for(let i of areas){
  let [n,u,v]=P[i],[x,y]=mapPoint(u,v),a=S[i],cap=groups[key(a)]?.[0]==i;n=town(i)
+ if(i>=baseCount&&sc<6)continue
  if(microId(i)&&T>=20602&&sc<5&&!cap)continue
  if(x< -30||x>W+30||y< -30||y>H+30||!a.n||sc<(microId(i)?3:cap?.95:1.85))continue
  pen.beginPath();pen.arc(x,y,cap?3.7:2.7,0,7);pen.fillStyle=cap?'#803e2c':'#505446';pen.fill();pen.strokeStyle='#fff3d4';pen.lineWidth=1.3;pen.stroke()
@@ -248,4 +458,3 @@ function draw(fast=false){
  text(str,...mapPoint(x,y),sc>5?13:16,'#335e65',400,'#fcf4da80')
  }
 }
-
