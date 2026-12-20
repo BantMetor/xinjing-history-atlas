@@ -148,6 +148,19 @@ function center(){
  scale=Math.min(W/(local?micro?84:235:898),H/(local?micro?78:T>=20602?265:214:590));draw()
 }
 function mapPoint(x,y){return [(x-X)*scale+W/2,(y-Y)*scale+H/2]}
+const labelFlags={realm:true,land:true,place:true,sea:true}
+const labelMenu=$('labelMenu'), labelStorage='xinjing.map.labels'
+try{
+ const saved=JSON.parse(localStorage.getItem(labelStorage))
+ for(const box of labelMenu.querySelectorAll('input'))box.checked=labelFlags[box.value]=saved?.[box.value]!==false
+}catch{}
+labelMenu.onchange=e=>{
+ labelFlags[e.target.value]=e.target.checked
+ try{localStorage.setItem(labelStorage,JSON.stringify(labelFlags))}catch{}
+ prevPaint='';draw()
+}
+document.addEventListener('pointerdown',e=>{if(!labelMenu.contains(e.target))labelMenu.open=false})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&labelMenu.open){labelMenu.open=false;labelMenu.querySelector('summary').focus()}})
 function draw(fast=false){
  if(!W||!S)return
  fast=fast===true
@@ -190,7 +203,7 @@ function draw(fast=false){
  const pen=ctx
  pen.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.width/W,0,0)
  labels=[]
- const boxes=[[0,0,Math.min(205,W*.52),62],[0,H-53,Math.min(335,W*.72),H],[W-60,H-145,W,H]]
+ const boxes=[[W-(innerWidth<=820?90:200),0,W,60],[0,0,Math.min(205,W*.52),62],[0,H-53,Math.min(335,W*.72),H],[W-60,H-145,W,H]]
  function text(str,x,y,size,color='#243531',weight=700,halo='#fff9dfc9'){
  pen.font=weight+' '+size+'px SimSun,serif';let w=pen.measureText(str).width/2+3,h=size*.61
  if(x-w<1||x+w>W||y-h<1||y+h>H||boxes.some(([a,b,l,r])=>x+w>a&&x-w<l&&y+h>b&&y-h<r))return false
@@ -202,9 +215,15 @@ function draw(fast=false){
  for(const [n,arr] of Object.entries(groups)){
   let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
  }
- if(T>=32400&&sc>1.3&&sc<6)text('菲 麦 联 邦',...mapPoint(324,250),Math.min(sc*6+6,22),'#16445b')
+ if(labelFlags.land&&sc<3.5){
+  for(const [name,u,v] of [['元 陆',278,261],['非 岛',117,485]]){
+   const [x,y]=mapPoint(u,v)
+   text(name,x,y,sc<.7?13:19,'#48554b',600,'#faf3dbcc')
+  }
+ }
+ if(labelFlags.realm&&T>=32400&&sc>1.3&&sc<6)text('菲 麦 联 邦',...mapPoint(324,250),Math.min(sc*6+6,22),'#16445b')
  let ordered=Object.entries(groups).sort(([a,p],[b,q])=>(b===selected)-(a===selected)||q.length-p.length)
- for(let [n,arr] of ordered){
+ if(labelFlags.realm)for(let [n,arr] of ordered){
  let i=arr.find(i=>S[i].n===n)??arr[0],[x,y]=mapPoint(P[i][1],P[i][2])
  let font=Math.max(10,Math.min(microId(i)?22:21,sc*(microId(i)&&T<20602?1.45:4.5)+7))+Math.min(sc<1.6?1:3,arr.length-1)
  if(sc<2&&microId(i)&&arr.length<5&&T<20602)continue
@@ -217,12 +236,14 @@ function draw(fast=false){
  if(microId(i)&&T>=20602&&sc<5&&!cap)continue
  if(x< -30||x>W+30||y< -30||y>H+30||!a.n||sc<(microId(i)?3:cap?.95:1.85))continue
  pen.beginPath();pen.arc(x,y,cap?3.7:2.7,0,7);pen.fillStyle=cap?'#803e2c':'#505446';pen.fill();pen.strokeStyle='#fff3d4';pen.lineWidth=1.3;pen.stroke()
- if(sc>(microId(i)?5:1.95)&&n!==a.n)text(n,x,y+13,12,'#433829',500)
+ if(labelFlags.place&&sc>(microId(i)?5:1.95)&&(!labelFlags.realm||n!==a.n))text(n,x,y+13,12,'#433829',500)
  if(selected&&place===i){pen.strokeStyle='#a43420';pen.lineWidth=2;pen.beginPath();pen.arc(x,y,8,0,7);pen.stroke()}
  }
- if(sc<2.6&&S[59].n&&T<20602)text('珂地',...mapPoint(463,223),14)
+ if(labelFlags.place&&sc<2.6&&S[59].n&&T<20602)text('珂地',...mapPoint(463,223),14)
  
- for(let [str,x,y] of [['寒　洋',475,54],['西　洋',43,259],['信　洋',651,293],['瑟 海',205,390],['南　洋',682,440],['凶　洋',374,520],[T>=-21500?'碧湖':'祖湖',450.5,218.7],['歼 山',471,202],['奕 林',470,218],['洛 谷',465,234],['北 岭',405,170],['元 陆',278,261]]){
+ for(let [str,x,y] of [['寒　洋',475,54],['西　洋',43,259],['信　洋',651,293],['瑟 海',205,390],['南　洋',682,440],['凶　洋',374,520],[T>=-21500?'碧湖':'祖湖',450.5,218.7],['歼 山',471,202],['奕 林',470,218],['洛 谷',465,234],['北 岭',405,170]]){
+ if(str.includes('洋')||str==='瑟 海'){if(!labelFlags.sea)continue}
+ else if(!labelFlags.place)continue
  if(x>440&&x<480&&sc<6)continue
  text(str,...mapPoint(x,y),sc>5?13:16,'#335e65',400,'#fcf4da80')
  }

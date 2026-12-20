@@ -155,7 +155,8 @@ cv.onpointermove=e=>{
  if(p){let dist=pts.size==2?gap():0;pts.set(e.pointerId,[x,y]);total+=Math.hypot(x-p[0],y-p[1]);if(total>5)dragged=true
  if(dist)magnify(gap()/dist,x,y);else if(dragged){X-=(x-p[0])/scale;Y-=(y-p[1])/scale;queueDraw()}return}
  let i=hit(x,y);tip.hidden=i==null;cv.style.cursor=i==null?'grab':'pointer'
- if(i!=null){let a=S[i];tip.textContent=town(i)+' · '+(a.n||'未建政')+(a.fed?' · '+a.fed:'')+(a.v?'　臣属 '+a.v:'')+(a.occ?'　'+a.occ+'占领':'');tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth-5,x+12))+'px';tip.style.top=Math.max(4,y-44)+'px'}
+ if(i!=null){let a=S[i];tip.hidden=!labelFlags.realm&&!labelFlags.place
+ tip.textContent=[labelFlags.place&&town(i),labelFlags.realm&&(a.n||'未建政'),labelFlags.realm&&a.fed,labelFlags.realm&&a.v&&'臣属 '+a.v,labelFlags.realm&&a.occ&&a.occ+'占领'].filter(Boolean).join(' · ');tip.style.left=Math.max(0,Math.min(W-tip.offsetWidth-5,x+12))+'px';tip.style.top=Math.max(4,y-44)+'px'}
 }
 cv.onpointerleave=()=>tip.hidden=true
 cv.onpointercancel=e=>pts.delete(e.pointerId)

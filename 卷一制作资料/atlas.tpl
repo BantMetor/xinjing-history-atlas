@@ -11,14 +11,23 @@ footer{border-top:1px solid #ada791;background:#f6f2e7;padding:0 26px 15px;z-ind
 @media(max-width:980px){.controls{grid-template-columns:154px 28px 38px 28px minmax(40px,1fr) 68px 78px;gap:5px}#jump{font-size:16px}}
 @media(max-width:820px){.controls{grid-template-columns:minmax(118px,1fr) 25px 31px 25px 54px 68px;gap:3px}.track{grid-column:1/-1;grid-row:2}#jump{font-size:14px}#prev,#next{height:32px}#speed{font-size:11px}#forth{font-size:12px}#zones{grid-template-columns:repeat(6,auto);padding:4px 7px;gap:2px}#zones button{font-size:12px;padding:6px 1px}.ages button{min-width:62px}}
 @media(max-width:365px){.controls{grid-template-columns:minmax(105px,1fr) 23px 31px 23px 50px 53px;gap:1px}#jump,#forth{font-size:11px}#speed{padding:1px}}
+#labelMenu{position:absolute;z-index:4;right:96px;top:18px;margin:0;background:#fcf9ee;border:1px solid #8f8a7266;box-shadow:0 2px 7px #22353220;border-radius:4px}
+#labelMenu summary{list-style:none;padding:11px 13px;font-size:14px}
+#labelMenu summary::-webkit-details-marker{display:none}
+#labelMenu summary:after{content:' ▾';color:#9e422d}
+#labelMenu[open] summary{border-bottom:1px solid var(--line)}
+#labelMenu label{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer}
+#labelMenu label:hover{background:#efe9da}
+#labelMenu input{accent-color:#184849;width:16px;height:16px;margin:0}
+@media(max-width:820px){#labelMenu{right:8px;top:8px}#labelMenu summary{padding:7px 9px;font-size:13px}}
 </style>
 <header><div class="seal">信竞<br>舆图</div><h1>信竞历史图册</h1><span class="volume">文明曙光至碣堡对峙</span><nav><button id="home">信竞</button><button id="world">世界</button></nav><button id="indexBtn">国名索引</button></header>
-<main><div id="map"><canvas id="cv" aria-label="历史地图，可拖动、缩放、点选政权"></canvas><div class="tools"><span id="stamp"></span><b id="era"></b></div>
+<main><div id="map"><canvas id="cv" aria-label="历史地图，可拖动、缩放、点选政权"></canvas><details id="labelMenu"><summary>地图标注</summary><label><input type="checkbox" checked value="realm">政权名</label><label><input type="checkbox" checked value="land">大陆名</label><label><input type="checkbox" checked value="place">地方名</label><label><input type="checkbox" checked value="sea">海洋名</label></details><div class="tools"><span id="stamp"></span><b id="era"></b></div>
 <svg class="rose" viewBox="-42 -56 84 100" fill="#294948" stroke="#314c47"><text y="-40" text-anchor="middle" stroke="none" font-family="Georgia">N</text><g fill="none"><circle r="29"/><circle r="25" stroke-dasharray="1 4"/></g><path d="M0-36 6-6 31 0 6 6 0 36-6 6-31 0-6-6Z" fill="#fcf6dc"/><path d="M0 0V-36L6-6ZM0 0H31L6 6ZM0 0V36L-6 6ZM0 0H-31L-6-6Z"/><circle r="3" fill="#bd6443"/></svg>
 <div class="legend"><span>◉ 都邑</span><span><i class="light"></i>宗主／附属</span><span><i class="stripe"></i>占领区</span><span><i></i>未建政</span></div>
 <div class="zoom"><button id="plus" title="放大">＋</button><button id="minus" title="缩小">−</button><button id="westView" title="定位西方" style="font: bold 14px SimSun">西域</button><button id="fit" title="复位">⌖</button></div><div id="tip" hidden></div></div>
 <aside><nav><button id="feed">历史公屏</button><button id="country">政权志</button><button id="directory">国名索引</button></nav><div id="zones" aria-label="公屏分区"></div><div id="paper"></div></aside></main>
-<footer><div class="ages" id="ages"></div><div class="controls"><button class="year" id="jump" title="输入年份"></button><button id="prev" aria-label="上一个时间点">◀</button><button id="play" class="play" aria-label="播放">▶</button><button id="next" aria-label="下一个时间点">▶</button><div class="track"><input type="range" id="slider" min="0" aria-label="历史时间轴"><div class="row"><small>前5276年</small><small id="step"></small><small>公元407年</small></div></div><select id="speed" aria-label="播放速度"><option value="2400">慢速</option><option selected value="1100">常速</option><option value="380">快速</option></select><button id="forth">下一事件 ›</button></div></footer>
+<footer><div class="ages" id="ages"></div><div class="controls"><button class="year" id="jump" title="输入年份"></button><button id="prev" aria-label="上一个时间点">◀</button><button id="play" class="play" aria-label="播放">▶</button><button id="next" aria-label="下一个时间点">▶</button><div class="track"><input type="range" id="slider" min="0" aria-label="历史时间轴"><div class="row"><small>前5276年</small><small id="step"></small><small>公元407年</small></div></div><select id="speed" aria-label="播放速度"><option value="1600">慢速</option><option selected value="650">常速</option><option value="240">快速</option><option value="110">极速</option></select><button id="forth">下一事件 ›</button></div></footer>
 <dialog id="datebox"><form id="dateform"><h3>跳转年份</h3><select id="bc"><option value="-1">公元前</option><option value="1">公元</option></select> <input type="number" id="num" required min="1" max="5276"> 年<br><button type="button" id="cancel">取消</button><button>查看年初局势</button></form></dialog>
 <script>const adj=@@adj,P=@@data,raw=`@@history`,relief=new Image();relief.src="data:image/jpeg;base64,@@relief";@@app</script></html>
 
