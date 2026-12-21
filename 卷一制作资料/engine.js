@@ -49,7 +49,12 @@ const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('pape
 [575, '江南陷落', '江南月府断绝，岗氏乘舟出湾'],
 [576, '洪朝密岛时期', '谢川县分网授田，岛上只奉一帝'],
 [584, '西拜分封', '南北两庭分治，密岛洪廷借粮度荒'],
-[590, '孤岛岁月', '谢川渔户续皇统，故地零星起事']
+[590, '孤岛岁月', '谢川渔户续皇统，故地零星起事'],
+[596, '五洪并立', '五地举兵，三廷拥立冒姓之帝'],
+[598, '南北玉分裂', '南征败将自立，草原西境告急'],
+[599, '灵山兼并', '江南、蜀川两廷相继降服'],
+[601, '洪朝归巢', '岗苇渡海归来，灵山复位礼未成'],
+[603, '灵山易代', '萧宝新废洪末帝，建立歙朝']
 ],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
@@ -195,7 +200,7 @@ const federation='菲麦联邦',bonan='波南共荣联邦',fedName=a=>a.fed&&a.n
 const key=a=>a.occ||a.n,code=a=>a.occ||fedName(a)||a.n&&(a.v?a.n+'@'+a.v:a.n)
 const edge=(a,b)=>{if(a&&b&&a!=b){(links[a]??=new Set()).add(b);(links[b]??=new Set()).add(a)}}
 // 谢川县是谢湾的离岛。玉廷收取谢湾降册时，岛上仍奉洪朝。
-const islandStart=57510,moonEnd=57506
+const islandStart=57510,islandReturn=60104,moonEnd=57506
 for(let line of raw.trim().split(/\r?\n/)){
  let [when,ops,title,body]=line.split(' '),[y,m=0]=when.split('.').map(Number),t=time(y,m),ids=[],people=new Set()
  if(t===-49398)state[33]=state[34]={}
@@ -206,7 +211,7 @@ for(let line of raw.trim().split(/\r?\n/)){
  }
  let e={t,title,body,ids,zone:zones[when],s:state.slice()};events.push(e)
  let now={}
- if(t>=islandStart){
+ if(t>=islandStart&&t<islandReturn){
   e.island={n:'洪朝'}
   now[e.island.n]=[]
  }
@@ -240,6 +245,7 @@ const fedHues=['#a0ccda','#6894bd','#84b6b0','#b7cbe4','#6a9c9e','#5884a5','#87b
 Object.assign(colors,{'混朝@北英铁奴':'#bbc88c','沌朝@菲麦联邦':'#a0b8db','瞿朝@菲麦联邦':'#e6c093','嫀朝@菲麦联邦':'#afcfce'})
 for(const [j,n] of ['麦斯','菲麦','菲塞斯','弥塞兰','维勒安','绍国','百足国','雷谷国'].entries())colors[n+'@'+federation]=fedHues[j]
 Object.assign(colors,{'瓦伦提亚@菲麦联邦':'#7694c6','奥斯维尔@菲麦联邦':'#72bab6','贝尔蒙特@菲麦联邦':'#acbde6','塔苏弥@波南共荣联邦':'#a7bf76','提萨尔@波南共荣联邦':'#cfac59','瑟迦纳@波南共荣联邦':'#789d67'})
+Object.assign(colors,{北玉朝:'#488777',南玉朝:'#75b5c9',灵山洪朝:'#c25b43',江南洪朝:'#d49d45',蜀川洪朝:'#996494',歙朝:'#a4454d',氐地义军:'#92ae64',竹门义军:'#bf8561'})
 const times=new Set(events.map(e=>e.t))
 function stride(y){return y<-4000?100:y<-2200?50:y<-1000?10:y<-494?5:1}
 for(let i=-5276;i<0;i+=stride(i))times.add(time(i))
@@ -528,7 +534,7 @@ function draw(fast=false){
  }
  let groups={}
  for(let i of areas)if(S[i].n)(groups[key(S[i])]??=[]).push(i)
- const capitals={百足国:T>=50605&&T<51210?stoneId:36,天程王国:51,上西拜:2,下西拜:7,洪朝:T>=islandStart?islandId:T>=57505?222:T>=55907?43:T>=53809?40:T>=51210?stoneId:47,大洪西帝国:stoneId,玉朝:13,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
+ const capitals={百足国:T>=50605&&T<51210?stoneId:36,天程王国:51,上西拜:2,下西拜:7,北玉朝:13,南玉朝:32,灵山洪朝:39,江南洪朝:43,蜀川洪朝:40,歙朝:39,洪朝:T>=islandReturn?39:T>=islandStart?islandId:T>=57505?222:T>=55907?43:T>=53809?40:T>=51210?stoneId:47,大洪西帝国:stoneId,玉朝:13,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
  for(const [n,arr] of Object.entries(groups)){
   let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
  }
@@ -544,7 +550,7 @@ function draw(fast=false){
   }
  }
  if(labelFlags.realm&&T>=32400&&sc>1.3&&sc<6&&!S.some(a=>a.n===federation))text('菲 麦 联 邦',...mapPoint(324,250),Math.min(sc*6+6,22),'#16445b')
- const priority=n=>n===selected?2:T>=islandStart&&n==='洪朝'?1:0
+ const priority=n=>n===selected?2:T>=59602&&T<islandReturn&&['洪朝','灵山洪朝','江南洪朝','蜀川洪朝','大洪西帝国'].includes(n)?1:T>=islandStart&&n==='洪朝'?1:0
  let ordered=Object.entries(groups).sort(([a,p],[b,q])=>priority(b)-priority(a)||q.length-p.length)
  if(labelFlags.realm)for(let [n,arr] of ordered){
  let i=arr.find(i=>S[i].n===n)??arr[0],[x,y]=mapPoint(P[i][1],P[i][2])
@@ -552,7 +558,7 @@ function draw(fast=false){
  if(sc<2&&microId(i)&&arr.length<5&&T<20602)continue
  if((x<0||x>W||y<40||y>H)&&arr.length>1){let j=arr.find(k=>{let [a,b]=mapPoint(P[k][1],P[k][2]);return a>30&&a<W-30&&b>70&&b<H-40});if(j!=null){i=j;[x,y]=mapPoint(P[i][1],P[i][2])}}
  if(x<0||x>W||y< -30||y>H+70)continue
- for(let j of [0,-10,10,-23,23])if(text(n,x,y-font*.7-5+j,font,n==selected?'#852b19':'#243531')){labels.push([boxes.at(-1),i]);break}
+ for(let j of [0,-10,10,-23,23])if(text(n==='洪朝'&&T>=59602&&T<islandReturn?'密岛洪朝':n,x,y-font*.7-5+j,font,n==selected?'#852b19':'#243531')){labels.push([boxes.at(-1),i]);break}
  }
  for(let i of areas){
  let [n,u,v]=P[i],[x,y]=mapPoint(u,v),a=S[i],cap=groups[key(a)]?.[0]==i;n=town(i)

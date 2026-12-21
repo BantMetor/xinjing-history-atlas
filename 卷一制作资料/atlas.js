@@ -1,12 +1,12 @@
 
 const tag=(n,i=-1)=>'<button class="tag" data-n="'+n+'" data-i="'+i+'"><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</button>',evButton=e=>'<button class="event '+(e.t===T?'sel':'')+'" data-t="'+e.t+'"><em>'+date(e.t)+'</em><b>'+e.title+'　›</b><p>'+e.body+'</p></button>'
 Object.assign(bio,{
- 洪朝:'457年，兰朵珂与岗臂在广阳共同称帝。两人各有家室，两系分别传位。女帝主政、戒日帝主军，东取岭田后用五年先灭沌、再灭混，收复联邦四处直辖地。465年月主兰朵珂征服天和，伤重去世，侄儿兰弥珂继位。472年日主岗臂病逝，子岗烈继位。双帝北取四港、西抵砂阙，512年困守石滩。538年陆怀朔在蜀拥立兰昭、岗宁，军政归相府，洪朝进入荆楚时期。西征菲塞斯后，陆怀朔在撤军时遇刺。559年双帝东迁，进入江南时期。裴绪据江南、谢湾与江阴渡，三岛各掌水军，金涌岬遥奉正朔。575年兰霁被俘遇害，江南月府绝嗣。岗临率残军渡海至谢川县，皇室与岛民同耕共渔，洪朝进入密岛时期。',
+ 洪朝:'457年，兰朵珂与岗臂在广阳共同称帝。两人各有家室，两系分别传位。女帝主政、戒日帝主军，东取岭田后用五年先灭沌、再灭混，收复联邦四处直辖地。465年月主兰朵珂征服天和，伤重去世，侄儿兰弥珂继位。472年日主岗臂病逝，子岗烈继位。双帝北取四港、西抵砂阙，512年困守石滩。538年陆怀朔在蜀拥立兰昭、岗宁，军政归相府，洪朝进入荆楚时期。西征菲塞斯后，陆怀朔在撤军时遇刺。559年双帝东迁，进入江南时期。裴绪据江南、谢湾与江阴渡，三岛各掌水军，金涌岬遥奉正朔。575年兰霁被俘遇害，江南月府绝嗣。岗临率残军渡海至谢川县，皇室与岛民同耕共渔，洪朝进入密岛时期。596年灵山、江南、蜀川各立一帝，三人均冒姓岗。601年岗苇归巢，复位前遇害。萧宝新又立三位同姓异宗者，603年废帝。三廷按称帝先后合计，西洪另列。',
  波南共荣联邦:'563年塔苏弥、瑟迦纳、提萨尔为抵御昆里与菲麦而缔约。港口出船，山地供粮，三方轮流主持军议。',
  瓦伦提亚:'奥德里克受封蜀川六地，依靠蜀仓与栈道供养联邦东军。',
  奥斯维尔:'梅尔文接管怀楚旧境，辖荆楚和泽关，守卫联邦东部水道。',
  贝尔蒙特:'雷蒙德受封广阳与竹门，以矿税供军，旧日两教起兵地同归一邦。',
- 玉朝:'513年乌延钧在赤炉称帝，东灭莘达、靳罗。与菲麦联邦攻洪后，两军为四台税权交兵。532年尽得中原和珂地，北以大汗统部落，南以皇帝治郡县。552年乘洪军西征渡海，先取碣岛与氐，继取闽、南疆和广陵。575年攻下江南，误认岗临溺亡，撤回追兵。',
+ 玉朝:'513年乌延钧在赤炉称帝，东灭莘达、靳罗。与菲麦联邦攻洪后，两军为四台税权交兵。532年尽得中原和珂地，北以大汗统部落，南以皇帝治郡县。552年乘洪军西征渡海，先取碣岛与氐，继取闽、南疆和广陵。575年攻下江南，误认岗临溺亡，撤回追兵。598年南征统帅乌延绍兵败自立，玉朝分为南北。',
  大洪西帝国:'539年兰弥珂、岗烈在石滩另立一国，以沃谷为粮源。两帝共用旧印，独立加入菲麦联邦，国祚与蜀地洪朝分计。江南兰氏绝嗣后，西洪兰氏旁支仍与岗氏共治。',
  拜月教:'嫀朝海岛贵族之女兰朵珂流亡广阳，曾为艺妓。她联络商人、文士赈灾，建立民族光复团体拜月教。与戒日教争夺正统失败后获礼遇，双方共建洪朝。',
  戒日教:'矿工之子岗臂为养家打拳。竹门矿难后率矿工起义，主张光复信竞。攻入广阳后与兰朵珂议和，成为洪朝戒日帝。两教都不以宗教立教。',
@@ -19,6 +19,12 @@ Object.assign(bio,{
  混朝:'北英铁奴拥立贺兰朔，以元阳为都。田赋归混廷征收，北庭握有军符，控制北方驿道。',
  沌朝:'陆衡受菲麦联邦扶立，治珂西城。辖中原新地、十二邑与闽港，联邦总督四地另行纳税。',
  瞿朝:'方承安在岭田即位，初掌民政。443年以承认北方和中原的割让换回军权和税关，方怀远吞并陵浦后被菲麦联邦杀害。继位诸帝受制于外使与宫变，末帝方宁开城降洪，历十一帝而亡。',
+ 灵山洪朝:'玉军军官萧宝新起兵灵山，强令粮吏许沅冒姓称帝。先并江南、再吞蜀川，601年迎回岗苇。三廷君主并入洪朝总世系。',
+ 江南洪朝:'江南船户拥立陶济，改姓岗。收复闽港与岭田后，与灵山争夺渡口，599年亡。',
+ 蜀川洪朝:'蜀川背夫奉驿卒杜骁为帝，冒姓岗。驱逐瓦伦提亚，后被萧宝新从氐地迂回击败。',
+ 北玉朝:'乌延朔留守北廷，遣兵南讨乌延绍。东赫勒迦乘虚东进，北玉失去白毡台和勒回。',
+ 南玉朝:'乌延绍南征兵败，拒绝回朝受审，在中原称帝。北守元阳，南以碣岛为海上据点。',
+ 歙朝:'萧宝新以玉朝军官起兵灵山，借洪朝旧号兼并南方各军。601年秘密毒杀归来的密岛皇族，603年废岗简，定都灵山。',
  天程王国:'575年三岛旧族拥立天和王室后裔沈望潮，定都天政。三镇各留船队，港税合一。',
  鎏金国:'金涌岬驻军后裔与当地各族通婚共居，575年共推岑阿勒为王，后以同灶之家合编户籍。',
  上西拜:'584年塞维安亲授长子维勒昂北境印玺，辖旧都与牧地，沿用《拜奥法典》。',
@@ -43,23 +49,68 @@ let zone=''
 const sections={'':'全球',中:'信竞及周边',西:'西方',东:'东南',南:'西南',北:'北方'}
 $('zones').innerHTML=Object.entries(sections).map(([z,n])=>'<button data-zone="'+z+'">'+n+'</button>').join('')
 $('zones').onclick=e=>{if(e.target.dataset.zone!=null){zone=e.target.dataset.zone;panel()}}
+// 显式世系优先。只续排末位之后的空白，按政权名和登基年固定后继者。
 const dynCache={}
+const hongCourts={岗沅:'灵山洪朝',岗济:'江南洪朝',岗骁:'蜀川洪朝'}
+function extendReigns(n,entries,stop){
+ const list=entries.slice()
+ if(n==='洪朝'||!list.length)return list
+ if(n==='大洪西帝国'){
+  return ['兰','岗'].flatMap(family=>extendLine(n,list.filter(([,name])=>name.startsWith(family)),stop,family)).sort((a,b)=>a[0]-b[0])
+ }
+ return extendLine(n,list,stop)
+}
+function extendLine(n,list,stop,family=''){
+ if(!list.length)return list
+ const root=P[[...records[n].places][0]][5]
+ const syll=Array.from(root>=56&&root<=58?'赫摩诺兰纳珂塔迦安温珀希泽汀萨姆':root>=11&&root<=18?'迭乌朔牙忽赫黎阿麓温昂祁里瓦罗兀':root<=28?'安瑟勒奥里弥拉迦苏达温萨尔维罗缇':'景承昭元文清远怀廷安定川临谦衡宁')
+ const seed=Array.from(n+family).reduce((k,c)=>(k*31+c.charCodeAt(0))>>>0,17)
+ const used=new Set(list.map(x=>x[1]))
+ let [t,last]=list.at(-1)
+ const entriesStart=t
+ // 史文明确在任的君主不提前换人。两联邦按各自轮值制度处理。
+ let anchor=t
+ if(n!==bonan&&n!==federation)for(const e of records[n].events)
+  if(e.t>t&&e.t<=stop&&e.body.includes(last))anchor=e.t
+ for(let j=0;;j++){
+  const k=(seed+year(t)*317+j*911)>>>0
+  const term=n===bonan?3:n===federation?12:19+k%13
+  t=time(year(t)+term,t%100)
+  if(t<=anchor)t=time(year(anchor)+1,t%100)
+  if(t>=stop)break
+  let name
+  if(n===bonan)name=['纳摩','伊萨','苏提兰'][(j+Math.floor((entriesStart-57202)/300))%3]
+  else{
+   let v=k
+   do{
+    name=(family||(root>=29&&root<56?last[0]:syll[v%16]))+syll[(v>>4)%16]+syll[(v>>8)%16]
+    v+=17
+   }while(used.has(name))
+  }
+  used.add(name);list.push([t,name])
+ }
+ return list
+}
 function dynasty(n){
  if(dynCache[n])return dynCache[n]
  let r=records[n]
  if(reigns[n]){
   let kings=reigns[n].map(s=>{let [,y,m,name]=s.match(/^(\d+)(?:\.(\d+))?(.+)$/);return [time(+y,+m||0),name]})
-  return '<details open><summary>'+([federation,bonan].includes(n)?'历任联席首领':'统治者世系')+' · '+kings.length+'</summary>'+kings.map(([t,person],i)=>{
+  kings=extendReigns(n,kings,r.end||steps.at(-1)+1)
+  return '<details open><summary>'+([federation,bonan].includes(n)?'历任联席首领':n.endsWith('义军')?'历任首领':'统治者世系')+' · '+kings.length+'</summary>'+kings.map(([t,person],i)=>{
   const office=['洪朝','大洪西帝国'].includes(n)?(person.startsWith('兰')?'月主':'日主'):null
   let end=kings.find(([next,name])=>next>t&&(!office||name[0]===person[0]))?.[0]||r.end||steps.at(-1)
   if(n==='洪朝'&&office==='月主')end=Math.min(end,moonEnd)
+  const court=n==='洪朝'&&hongCourts[person]
+  if(court)end=records[court].end
+  if(n==='洪朝'&&person==='岗苇')end=60106
   if(office){
    const single=n==='洪朝'&&office==='日主'&&(t>=moonEnd||T>=moonEnd&&end>moonEnd)
-   person=(single?'皇帝':office)+' · '+person
+   person=(court|| (single?'皇帝':office))+' · '+person
   }
-  return '<button class="reg" data-king="'+Math.max(t,r.start)+'" style="width:100%;text-align:left;gap:8px;color:'+(T>=t&&(T<end||!r.end&&T===steps.at(-1)&&end===T)?'var(--red)':'inherit')+'"><span>'+person+'</span><small>'+date(Math.max(t,r.start))+' — '+date(end)+(end===steps.at(-1)&&!r.end?'（卷末在位）':'')+'</small></button>'}).join('')+'</details>'
+  return '<button class="reg" data-court="'+(court||'')+'" data-king="'+Math.max(t,r.start)+'" style="width:100%;text-align:left;gap:8px;color:'+(T>=t&&(T<end||!r.end&&T===steps.at(-1)&&end===T)?'var(--red)':'inherit')+'"><span>'+person+'</span><small>'+date(Math.max(t,r.start))+' — '+date(end)+(end===steps.at(-1)&&!r.end?'（卷末在位）':'')+'</small></button>'}).join('')+'</details>'
  }
- let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):595,pre=/队|群|部/.test(n),all=[]
+ let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):603,pre=/队|群|部/.test(n),all=[]
  const pool=Array.from('旻卓黎曜安罗烈渠河仓羽南夷楚昆沙温诺格弥苍舟丘泽桐辰云青穆仲微弘洛仪原陆宁平玄靖司灵伏晏纪弦辛野怀元熙昭丰长朔岩陶景临典初渊铜海谷枢芒柏赤桑井鹿川泉'),seed=Object.keys(records).indexOf(n)+1
  for(let [a,b] of [...(r.gaps||[]),[null,null]]){
  let stop=a?Math.max(start,year(a)-(a%100?0:1)):end;if(start===0)start=1;if(stop===0)stop=-1
@@ -96,7 +147,7 @@ function panel(){
  if(!r)html='<h2>选择一个政权</h2><p>点选地图上的领土或国名，查看兴亡、统治者与辖区。</p><button class="tag" id="find">浏览国名索引</button>'
  else{
  let ids=areas.filter(i=>S[i].n===n||S[i].occ===n||S[i].fed===n),a=S[place]||{},sub=S.find(x=>x.n==n)?.v
- html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元595年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
+ html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元603年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
  if([federation,bonan].includes(n))html+='<h3>自治成员</h3><p>'+(n===bonan?'共议防务，分担粮饷，各自保留内政与世系。':'共同外交，各自保有军队、统治者和法律。')+'</p>'+[...new Set(S.filter(x=>x.fed===n).map(x=>x.n))].map(x=>tag(x)).join('')
  if(S.some(x=>x.n===n&&x.fed))html+='<p>自治成员 · '+tag(S.find(x=>x.n===n&&x.fed).fed)+'</p>'
  if(a.occ)html+='<p>'+town(place)+' · 战时占领</p>原属'+tag(a.n,place)+'占领'+tag(a.occ,place)
@@ -124,7 +175,7 @@ function panel(){
  }
  if(tab=='directory'){
  let list=Object.keys(records).sort((a,b)=>+alive(b,T)-+alive(a,T)||records[a].start-records[b].start)
- let paint=()=>{$('results').innerHTML=list.filter(n=>!$('query').value||[n,...[...records[n].places].map(i=>P[i][0]),dynasty(n).replace(/<[^>]*>/g,' '),...[...records[n].places].map(i=>({206:'碣堡',60:'珂西城',66:'佢珂',69:'珂'}[i]||''))].join(' ').includes($('query').value.trim())).map(n=>'<button class="list" data-n="'+n+'"><i class="dot" style="background:'+colors[n]+'"></i>'+n+'<small>'+(alive(n,T)?'在图中':date(records[n].start))+'</small></button>').join('')||'未找到相符记录'}
+ let paint=()=>{$('results').innerHTML=list.filter(n=>!$('query').value||[n,n==='洪朝'?'密岛洪朝':'',...[...records[n].places].map(i=>P[i][0]),dynasty(n).replace(/<[^>]*>/g,' '),...[...records[n].places].map(i=>({206:'碣堡',60:'珂西城',66:'佢珂',69:'珂'}[i]||''))].join(' ').includes($('query').value.trim())).map(n=>'<button class="list" data-n="'+n+'"><i class="dot" style="background:'+colors[n]+'"></i>'+n+'<small>'+(alive(n,T)?'在图中':date(records[n].start))+'</small></button>').join('')||'未找到相符记录'}
  $('query').oninput=paint;paint()
  }
  if($('find'))$('find').onclick=()=>$('directory').click()
@@ -151,7 +202,7 @@ function country(n,i=-1){
 paper.onclick=e=>{
  let b=e.target.closest('button');if(!b)return
  let d=b.dataset
- if(d.king){stop();set(+d.king,true);place=S.findIndex(a=>a.n===selected||a.fed===selected);if(place>=0){locate(place);panel()}return}
+ if(d.king){stop();if(d.court)selected=d.court;set(+d.king,true);place=S.findIndex(a=>a.n===selected||a.fed===selected);if(place>=0){locate(place);panel()}return}
  if(d.t){let E=events.find(z=>z.t==d.t);if(zone&&!E.zone.includes(zone))zone='';go(+d.t);let i=E.ids[0]??({'碣堡对峙':206,'姑侄之变':60,'渠人南航':51,'七港清债':2,'菲麦合祭':20,'五海大疫':30}[E.title])
  if(i!=null){let [x,y]=mapPoint(P[i][1],P[i][2]);if(x<25||y<45||x>W-25||y>H-40||microId(i)&&scale<3){mode=microId(i)?'home':'world';set(T,true);if(microId(i)||scale<.7)locate(i)}}
  }else if(d.n)country(d.n,Number(d.i??-1));else if(d.loc){place=+d.loc;locate(place);panel()}
@@ -166,10 +217,10 @@ $('slider').onchange=()=>{if(scrub){cancelAnimationFrame(scrub);scrub=0;go(steps
 $('forth').onclick=()=>go(events.find(e=>e.t>T)?.t??events.at(-1).t)
 function play(){if(timer)return stop();if(T==steps.at(-1))go(steps[0],true);$('play').textContent='Ⅱ';timer=setInterval(()=>move(1),+$('speed').value)}
 $('play').onclick=play;$('speed').onchange=()=>{if(timer){stop();play()}}
-$('jump').onclick=()=>{stop();$('num').max=year(T)>0?595:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
+$('jump').onclick=()=>{stop();$('num').max=year(T)>0?603:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
 $('cancel').onclick=()=>$('datebox').close()
 $('dateform').onsubmit=e=>{e.preventDefault();let y=$('bc').value<0?-$('num').value:+$('num').value;go(time(y),true);$('datebox').close()}
-$('bc').onchange=()=>{$('num').max=+$('bc').value===1?595:5276;if(+$('bc').value===1&&+$('num').value>595)$('num').value=595}
+$('bc').onchange=()=>{$('num').max=+$('bc').value===1?603:5276;if(+$('bc').value===1&&+$('num').value>603)$('num').value=603}
 $('fit').onclick=()=>{mode='home';set(T,true)}
 function magnify(k,x=W/2,y=H/2){let s=Math.min(65,Math.max(Math.min(W/900,H/600)*.7,scale*k));X+=(x-W/2)*(1/scale-1/s);Y+=(y-H/2)*(1/scale-1/s);scale=s;queueDraw()}
 $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(.72)

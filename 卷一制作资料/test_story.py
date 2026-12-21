@@ -7,7 +7,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto((Path.cwd().parent/'信竞历史图册·卷一.html').as_uri())
  ev=p.evaluate
- assert ev("T===59510&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
+ assert ev("T===60310&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
  assert ev("""()=>events.every(e=>e.s.every(a=>!a.occ||a.n&&records[a.occ])&&e.zone&&e.body)&&!steps.some(t=>year(t)===0)""")
  assert ev("events.every(e=>e.control.every((a,i)=>key(a)===key(e.s[i])))")
  assert ev("steps.some(t=>new Set(activeFronts(t).map(f=>f.title)).size>=3)&&steps.some(t=>!activeFronts(t).length)")
@@ -156,13 +156,13 @@ with sync_playwright() as w:
  &&[40,41,46,47].every(i=>a[i].fed===federation)
  &&new Set(a.filter((_,i)=>P[i][5]>=56&&P[i][5]<=58).map(x=>x.n)).size===9}""")
  ev("country('洪朝')")
- assert ev("paper.querySelectorAll('.reg').length===25")
+ assert ev("paper.querySelectorAll('.reg').length===31")
  assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.style.color==='var(--red)').map(b=>b.firstChild.textContent)")==['日主 · 岗临','月主 · 兰霁']
  for bloc,yes,no in [('波南共荣联邦','塔苏弥','瓦伦提亚'),('菲麦联邦','瓦伦提亚','塔苏弥')]:
   ev(f"country('{bloc}')")
   assert ev(f"""paper.querySelector('[data-n="{yes}"]')!==null&&paper.querySelector('[data-n="{no}"]')===null""")
  # 谢川仅有海岛，江南其他县均归玉。检查每个时间点，含战线中间帧。
- assert ev("""()=>steps.filter(t=>t>=islandStart).every(t=>{
+ assert ev("""()=>steps.filter(t=>t>=islandStart&&t<=59510).every(t=>{
   const m=mapState(t)
   return alive('洪朝',t)&&m[islandId].n==='洪朝'&&m.filter(x=>x.n==='洪朝').length===1
    &&m.every((x,i)=>i===islandId||P[i][5]!==43||x.n==='玉朝')
@@ -177,7 +177,44 @@ with sync_playwright() as w:
  return [49,50,51].every(i=>S[i].n==='天程王国')&&S[153].n==='鎏金国'
  &&S.every((x,i)=>(prev[i].n==='西拜奥勒基')===['上西拜','下西拜'].includes(x.n))
  &&S[2].n==='上西拜'&&S[7].n==='下西拜'&&labels.some(l=>l[1]===islandId)
- &&events.filter(e=>e.t>57210&&e.title.endsWith('起义')).length===9}""")
+ &&events.filter(e=>e.t>57210&&e.t<=59510&&e.title.endsWith('起义')).length===9}""")
+ # 归巢前，三个冒姓者与在岛上的岗苇同时在位。
+ ev("go(59605,true)")
+ assert ev("""['洪朝','大洪西帝国','灵山洪朝','江南洪朝','蜀川洪朝'].every(n=>labels.some(l=>S[l[1]].n===n))""")
+ ev("country('洪朝')")
+ assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.style.color==='var(--red)').map(b=>b.firstChild.textContent)")==['皇帝 · 岗苇','灵山洪朝 · 岗沅','江南洪朝 · 岗济','蜀川洪朝 · 岗骁']
+ p.click('[data-court="蜀川洪朝"]')
+ assert ev("T===59605&&selected==='蜀川洪朝'&&S[place].n===selected")
+ assert ev("""()=>steps.filter(t=>t>=59600&&t<islandReturn).every(t=>mapState(t)[islandId].n==='洪朝')
+ &&events.every(e=>e.s.every(a=>!a.v||e.s.some(b=>b.n===a.v)))""")
+ ev("go(59803,true)")
+ assert ev("S[35].n==='南玉朝'&&S[13].n==='北玉朝'&&S.filter(a=>a.v==='北玉朝').length>0")
+ ev("go(59911,true)")
+ assert ev("['白毡台','勒回'].every(n=>S[P.findIndex(p=>p[0]===n)].n==='东赫勒迦汗国')&&records['江南洪朝'].end===59908")
+ ev("go(60007,true)")
+ assert ev("S[islandId].n==='洪朝'&&S[222].n==='灵山洪朝'&&records['蜀川洪朝'].end===60007")
+ for t,who in [(60104,'岗苇'),(60106,'岗原'),(60203,'岗肃'),(60302,'岗简')]:
+  ev(f"go({t},true);country('洪朝')")
+  assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.style.color==='var(--red)').map(b=>b.firstChild.textContent)")==['皇帝 · '+who]
+ ev("go(60310,true)")
+ assert ev("""records['洪朝'].end===60310&&records['歙朝'].start===60310&&S[islandId].n==='歙朝'
+ &&S.every((a,i)=>(a.n==='歙朝')===(P[i][5]>=39&&P[i][5]<=48))
+ &&S[35].n==='南玉朝'&&S[51].n==='天程王国'&&S[153].n==='鎏金国'
+ &&S.every(a=>!['瓦伦提亚','贝尔蒙特','奥斯维尔','洪朝','玉朝'].includes(a.n))""")
+ ev("country('斡岚国')")
+ assert ev("paper.querySelectorAll('.reg').length>=5&&paper.querySelector('[data-king=\"50703\"]').innerText.includes('531年7月')")
+ assert ev("""()=>Object.keys(reigns).every(n=>{
+  const d=document.createElement('div');d.innerHTML=dynasty(n)
+  return [...d.querySelectorAll('.reg')].every(b=>{
+   const [a,z]=b.lastChild.textContent.match(/[0-9]+(?=年)/g).map(Number)
+   return z>=a&&(z-a<40||['安佩尔','轩辕御垒（桑尼尔）','萨迦兰','月主 · 兰弥珂','日主 · 岗烈','乌延朔','月主 · 兰泓'].includes(b.firstChild.textContent))
+  })
+ })""")
+ assert ev("""()=>{let k=[[50703,'兀迭']],v=extendReigns('斡岚国',k,60310)
+ const west=extendReigns('大洪西帝国',[[58702,'岗骏'],[59406,'兰芮']],67010)
+ return ['兰','岗'].every(f=>west.filter(([,name])=>name.startsWith(f)).length>=3)
+ &&v.length>=4&&v.every(([t,n],i)=>n===extendReigns('斡岚国',k,65010)[i][1])
+ &&extendReigns(bonan,[[57202,'苏提兰']],60310).length===11}""")
  for width in [1370,390,320]:
   p.set_viewport_size({'width':width,'height':820})
   p.wait_for_timeout(150)
@@ -190,11 +227,11 @@ with sync_playwright() as w:
   if width==390:p.keyboard.press('Escape')
   else:p.click('#pureMap')
   assert ev("[X,Y,scale,T,labelFlags]")==view and p.locator('aside').is_visible()
- ev("go(59503,true)")
+ ev("go(60307,true)")
  p.select_option('#speed','110')
  p.click('#play')
  p.click('#pureMap')
- p.wait_for_function('T===59510&&!timer',timeout=10000)
+ p.wait_for_function('T===60310&&!timer',timeout=10000)
  p.click('#pureMap')
  assert ev("""()=>ages.every(([y,name,desc])=>{
   go(y*100,true)
