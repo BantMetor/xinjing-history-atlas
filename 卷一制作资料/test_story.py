@@ -7,7 +7,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto((Path.cwd().parent/'信竞历史图册·卷一.html').as_uri())
  ev=p.evaluate
- assert ev("T===60310&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
+ assert ev("T===64410&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
  assert ev("""()=>events.every(e=>e.s.every(a=>!a.occ||a.n&&records[a.occ])&&e.zone&&e.body)&&!steps.some(t=>year(t)===0)""")
  assert ev("events.every(e=>e.control.every((a,i)=>key(a)===key(e.s[i])))")
  assert ev("steps.some(t=>new Set(activeFronts(t).map(f=>f.title)).size>=3)&&steps.some(t=>!activeFronts(t).length)")
@@ -227,11 +227,31 @@ with sync_playwright() as w:
   if width==390:p.keyboard.press('Escape')
   else:p.click('#pureMap')
   assert ev("[X,Y,scale,T,labelFlags]")==view and p.locator('aside').is_visible()
- ev("go(60307,true)")
+ assert ev("""()=>{
+  const at=n=>S[P.findIndex(p=>p[0]===n)], count=()=>new Set(S.filter((a,i)=>[56,57,58].includes(P[i][5])).map(a=>a.n)).size
+  go(61609,true)
+  if(count()!==9||at('东汐').occ!=='歙朝')return false
+  go(61707,true)
+  if(count()!==8||records['汐诺'].end!==61704)return false
+  go(61903,true)
+  if(!['乌犁斯坦','英泽斯坦','沃莘斯坦','鎏靳斯坦'].every((n,j)=>S.every((a,i)=>P[i][5]!==13+j||a.n===n)))return false
+  go(62702,true)
+  if(at('鸣峡').occ!=='菲塞斯')return false
+  go(62709,true)
+  if(at('鸣峡').occ||at('鸣峡').v!=='歙朝'||at('鸣峡').fed)return false
+  go(64410,true)
+  return count()===7&&at('锡鹿').n==='汀格黎'&&at('麦斯').n==='麦斯'
+   &&['砂阙','彻泉','赭泽','沙彻'].every(n=>at(n).fed===bonan&&!at(n).occ)
+   &&['西原','匈丽','鼎革'].every(n=>at(n).n==='昆里神圣帝国')
+   &&S.every((a,i)=>P[i][5]!==37||a.v==='徽朝'&&!a.fed)
+   &&S.every((a,i)=>(a.n==='徽朝')===([39,40,41,42,43,44,45,46,47,48,55].includes(P[i][5])))
+   &&reigns['歙朝'].length===16&&records['歙朝'].end===64410&&dynasty('徽朝').includes('澜绍衡')
+ }""")
+ ev("go(64408,true)")
  p.select_option('#speed','110')
  p.click('#play')
  p.click('#pureMap')
- p.wait_for_function('T===60310&&!timer',timeout=10000)
+ p.wait_for_function('T===64410&&!timer',timeout=10000)
  p.click('#pureMap')
  assert ev("""()=>ages.every(([y,name,desc])=>{
   go(y*100,true)

@@ -2,7 +2,7 @@
 const tag=(n,i=-1)=>'<button class="tag" data-n="'+n+'" data-i="'+i+'"><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</button>',evButton=e=>'<button class="event '+(e.t===T?'sel':'')+'" data-t="'+e.t+'"><em>'+date(e.t)+'</em><b>'+e.title+'　›</b><p>'+e.body+'</p></button>'
 Object.assign(bio,{
  洪朝:'457年，兰朵珂与岗臂在广阳共同称帝。两人各有家室，两系分别传位。女帝主政、戒日帝主军，东取岭田后用五年先灭沌、再灭混，收复联邦四处直辖地。465年月主兰朵珂征服天和，伤重去世，侄儿兰弥珂继位。472年日主岗臂病逝，子岗烈继位。双帝北取四港、西抵砂阙，512年困守石滩。538年陆怀朔在蜀拥立兰昭、岗宁，军政归相府，洪朝进入荆楚时期。西征菲塞斯后，陆怀朔在撤军时遇刺。559年双帝东迁，进入江南时期。裴绪据江南、谢湾与江阴渡，三岛各掌水军，金涌岬遥奉正朔。575年兰霁被俘遇害，江南月府绝嗣。岗临率残军渡海至谢川县，皇室与岛民同耕共渔，洪朝进入密岛时期。596年灵山、江南、蜀川各立一帝，三人均冒姓岗。601年岗苇归巢，复位前遇害。萧宝新又立三位同姓异宗者，603年废帝。三廷按称帝先后合计，西洪另列。',
- 波南共荣联邦:'563年塔苏弥、瑟迦纳、提萨尔为抵御昆里与菲麦而缔约。港口出船，山地供粮，三方轮流主持军议。',
+ 波南共荣联邦:'563年塔苏弥、瑟迦纳、提萨尔为抵御昆里与菲麦而缔约。港口出船，山地供粮，三方轮流主持军议。608年起联军转入攻势，提萨尔先后取得砂阙、彻泉、赭泽与沙彻。',
  瓦伦提亚:'奥德里克受封蜀川六地，依靠蜀仓与栈道供养联邦东军。',
  奥斯维尔:'梅尔文接管怀楚旧境，辖荆楚和泽关，守卫联邦东部水道。',
  贝尔蒙特:'雷蒙德受封广阳与竹门，以矿税供军，旧日两教起兵地同归一邦。',
@@ -22,15 +22,20 @@ Object.assign(bio,{
  灵山洪朝:'玉军军官萧宝新起兵灵山，强令粮吏许沅冒姓称帝。先并江南、再吞蜀川，601年迎回岗苇。三廷君主并入洪朝总世系。',
  江南洪朝:'江南船户拥立陶济，改姓岗。收复闽港与岭田后，与灵山争夺渡口，599年亡。',
  蜀川洪朝:'蜀川背夫奉驿卒杜骁为帝，冒姓岗。驱逐瓦伦提亚，后被萧宝新从氐地迂回击败。',
- 北玉朝:'乌延朔留守北廷，遣兵南讨乌延绍。东赫勒迦乘虚东进，北玉失去白毡台和勒回。',
+ 北玉朝:'乌延朔留守北廷，遣兵南讨乌延绍。东赫勒迦乘虚东进，北玉失去白毡台和勒回。618年再割洛绒、骆鹄，次年分裂为四国。',
  南玉朝:'乌延绍南征兵败，拒绝回朝受审，在中原称帝。北守元阳，南以碣岛为海上据点。',
- 歙朝:'萧宝新以玉朝军官起兵灵山，借洪朝旧号兼并南方各军。601年秘密毒杀归来的密岛皇族，603年废岗简，定都灵山。',
+ 歙朝:'萧宝新以玉朝军官起兵灵山，借洪朝旧号兼并南方各军。601年秘密毒杀归来的密岛皇族，603年废岗简，定都灵山。东取汐诺，西援雷谷，稻米、织造与海贸俱盛。十六帝后，萧怀瑾被迫禅位。',
+ 徽朝:'澜绍衡早年率歙军征服汐诺，复援雷谷。受命托孤后渐掌兵财，644年迫萧怀瑾禅位，定都灵山，沿用海关旧契。',
+ 乌犁斯坦:'北玉西营退入乌犁岭后，赤炉军拥立乌延赫，收编旧骑，以赤炉为都。',
+ 英泽斯坦:'北英诸寨共立迦木黎，建都英泽，以山林所产换取战马。',
+ 沃莘斯坦:'参申诸仓推苏勒温为君，建都沃莘，开市通粮，春日贷种。',
+ 鎏靳斯坦:'北玉东部港镇推举靳海阔，定都靳台，沿海盐船往来诸国。',
  天程王国:'575年三岛旧族拥立天和王室后裔沈望潮，定都天政。三镇各留船队，港税合一。',
  鎏金国:'金涌岬驻军后裔与当地各族通婚共居，575年共推岑阿勒为王，后以同灶之家合编户籍。',
  上西拜:'584年塞维安亲授长子维勒昂北境印玺，辖旧都与牧地，沿用《拜奥法典》。',
  下西拜:'584年次子安瑟尔受封南部港城，治卡姆斯瑞。南北分庭后仍互认债契。',
  天和王国:'天行、天健、天政三岛贵族开港后共推沈清和，废除祭司统军制，独立通商。465年沈清和开城，三岛归洪。',
- 昆里神圣帝国:'萨迦兰以均泉军起兵，分庙田、除祭司特权，同时保留皇室庄园和世袭制。历铎、昆里、铎伽由此统一。洪军攻陷匈丽后帝廷迁往西原，一度仅辖四地。519年收复故地，并得沙彻与砂阙。',
+ 昆里神圣帝国:'萨迦兰以均泉军起兵，分庙田、除祭司特权，同时保留皇室庄园和世袭制。历铎、昆里、铎伽由此统一。洪军攻陷匈丽后帝廷迁往西原，一度仅辖四地。519年收复故地，并得沙彻与砂阙。后败于波南，失去砂阙、彻泉、赭泽、沙彻。至644年匈丽、鼎革已不听调遣。',
  爨朝:'安佩尔凭借四座东城和弥津的互质协定守住珂东。让拉尔在七国进攻中战死，斯姆拉佩提依托弥国维持流亡王廷，最终败于佩拉姆。',
  昕朝:'穆佩拉穆齐把西部联盟改为世袭王朝。六王拒服，直到佩拉姆收兵权、灭爨廷才完成统一。四代承平之后，桑尼尔经祖湖两败、奕林反胜，在洛谷结束昕朝。',
  辕朝:'桑尼尔自号轩辕御垒，首称皇帝。辕军西取徽庄、北定元阳、南破碣族。太阳帝死后，世族先后拥立两名幼帝，霓族与球族合兵夺取珂西城。',
@@ -110,7 +115,7 @@ function dynasty(n){
   }
   return '<button class="reg" data-court="'+(court||'')+'" data-king="'+Math.max(t,r.start)+'" style="width:100%;text-align:left;gap:8px;color:'+(T>=t&&(T<end||!r.end&&T===steps.at(-1)&&end===T)?'var(--red)':'inherit')+'"><span>'+person+'</span><small>'+date(Math.max(t,r.start))+' — '+date(end)+(end===steps.at(-1)&&!r.end?'（卷末在位）':'')+'</small></button>'}).join('')+'</details>'
  }
- let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):603,pre=/队|群|部/.test(n),all=[]
+ let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):644,pre=/队|群|部/.test(n),all=[]
  const pool=Array.from('旻卓黎曜安罗烈渠河仓羽南夷楚昆沙温诺格弥苍舟丘泽桐辰云青穆仲微弘洛仪原陆宁平玄靖司灵伏晏纪弦辛野怀元熙昭丰长朔岩陶景临典初渊铜海谷枢芒柏赤桑井鹿川泉'),seed=Object.keys(records).indexOf(n)+1
  for(let [a,b] of [...(r.gaps||[]),[null,null]]){
  let stop=a?Math.max(start,year(a)-(a%100?0:1)):end;if(start===0)start=1;if(stop===0)stop=-1
@@ -147,7 +152,7 @@ function panel(){
  if(!r)html='<h2>选择一个政权</h2><p>点选地图上的领土或国名，查看兴亡、统治者与辖区。</p><button class="tag" id="find">浏览国名索引</button>'
  else{
  let ids=areas.filter(i=>S[i].n===n||S[i].occ===n||S[i].fed===n),a=S[place]||{},sub=S.find(x=>x.n==n)?.v
- html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元603年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
+ html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元644年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
  if([federation,bonan].includes(n))html+='<h3>自治成员</h3><p>'+(n===bonan?'共议防务，分担粮饷，各自保留内政与世系。':'共同外交，各自保有军队、统治者和法律。')+'</p>'+[...new Set(S.filter(x=>x.fed===n).map(x=>x.n))].map(x=>tag(x)).join('')
  if(S.some(x=>x.n===n&&x.fed))html+='<p>自治成员 · '+tag(S.find(x=>x.n===n&&x.fed).fed)+'</p>'
  if(a.occ)html+='<p>'+town(place)+' · 战时占领</p>原属'+tag(a.n,place)+'占领'+tag(a.occ,place)
@@ -217,10 +222,10 @@ $('slider').onchange=()=>{if(scrub){cancelAnimationFrame(scrub);scrub=0;go(steps
 $('forth').onclick=()=>go(events.find(e=>e.t>T)?.t??events.at(-1).t)
 function play(){if(timer)return stop();if(T==steps.at(-1))go(steps[0],true);$('play').textContent='Ⅱ';timer=setInterval(()=>move(1),+$('speed').value)}
 $('play').onclick=play;$('speed').onchange=()=>{if(timer){stop();play()}}
-$('jump').onclick=()=>{stop();$('num').max=year(T)>0?603:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
+$('jump').onclick=()=>{stop();$('num').max=year(T)>0?644:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
 $('cancel').onclick=()=>$('datebox').close()
 $('dateform').onsubmit=e=>{e.preventDefault();let y=$('bc').value<0?-$('num').value:+$('num').value;go(time(y),true);$('datebox').close()}
-$('bc').onchange=()=>{$('num').max=+$('bc').value===1?603:5276;if(+$('bc').value===1&&+$('num').value>603)$('num').value=603}
+$('bc').onchange=()=>{$('num').max=+$('bc').value===1?644:5276;if(+$('bc').value===1&&+$('num').value>644)$('num').value=644}
 $('fit').onclick=()=>{mode='home';set(T,true)}
 function magnify(k,x=W/2,y=H/2){let s=Math.min(65,Math.max(Math.min(W/900,H/600)*.7,scale*k));X+=(x-W/2)*(1/scale-1/s);Y+=(y-H/2)*(1/scale-1/s);scale=s;queueDraw()}
 $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(.72)

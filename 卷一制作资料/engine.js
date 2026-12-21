@@ -54,7 +54,13 @@ const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('pape
 [598, '南北玉分裂', '南征败将自立，草原西境告急'],
 [599, '灵山兼并', '江南、蜀川两廷相继降服'],
 [601, '洪朝归巢', '岗苇渡海归来，灵山复位礼未成'],
-[603, '灵山易代', '萧宝新废洪末帝，建立歙朝']
+[603, '灵山易代', '萧宝新废洪末帝，建立歙朝'],
+[617, '汐诺置郡', '歙朝控制信洋商路'],
+[619, '北玉四分', '东赫勒迦止于麦斯，北玉余地分为四国'],
+[627, '两军复峡', '雷谷与歙军击退联邦反攻'],
+[633, '非岛七国', '北岸与南岸各有一国被兼并'],
+[637, '沙彻割印', '昆里失地，波南共荣联邦扩张'],
+[644, '歙禅于徽', '澜绍衡迫萧怀瑾禅让，建立徽朝']
 ],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
