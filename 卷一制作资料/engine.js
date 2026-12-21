@@ -44,7 +44,12 @@ const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('pape
 [555, '联邦入蜀', '栈原失陷，蜀廷屡易日月两主'],
 [559, '洪朝江南时期', '双帝东迁，菲麦分封西方贵族'],
 [563, '波南结盟', '西南三方互保，广阳再归菲麦'],
-[567, '江南分镇', '诸镇共奉双帝，各掌兵船与关税']
+[567, '江南分镇', '诸镇共奉双帝，各掌兵船与关税'],
+[573, '玉军渡江', '北英骑兵逼江，三岛拒援'],
+[575, '江南陷落', '江南月府断绝，岗氏乘舟出湾'],
+[576, '洪朝密岛时期', '谢川县分网授田，岛上只奉一帝'],
+[584, '西拜分封', '南北两庭分治，密岛洪廷借粮度荒'],
+[590, '孤岛岁月', '谢川渔户续皇统，故地零星起事']
 ],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
@@ -189,6 +194,8 @@ for(let i=59;i<71;i++)for(let j=71;j<P.length;j++)if([29,30,14,15,35,32,38].incl
 const federation='菲麦联邦',bonan='波南共荣联邦',fedName=a=>a.fed&&a.n+'@'+a.fed
 const key=a=>a.occ||a.n,code=a=>a.occ||fedName(a)||a.n&&(a.v?a.n+'@'+a.v:a.n)
 const edge=(a,b)=>{if(a&&b&&a!=b){(links[a]??=new Set()).add(b);(links[b]??=new Set()).add(a)}}
+// 谢川县是谢湾的离岛。玉廷收取谢湾降册时，岛上仍奉洪朝。
+const islandStart=57510,moonEnd=57506
 for(let line of raw.trim().split(/\r?\n/)){
  let [when,ops,title,body]=line.split(' '),[y,m=0]=when.split('.').map(Number),t=time(y,m),ids=[],people=new Set()
  if(t===-49398)state[33]=state[34]={}
@@ -199,6 +206,10 @@ for(let line of raw.trim().split(/\r?\n/)){
  }
  let e={t,title,body,ids,zone:zones[when],s:state.slice()};events.push(e)
  let now={}
+ if(t>=islandStart){
+  e.island={n:'洪朝'}
+  now[e.island.n]=[]
+ }
  state.forEach((a,i)=>{if(!a.n)return;let r=records[a.n]??={start:t,events:[],places:new Set()};r.places.add(i);(now[a.n]??=[]).push(i);links[code(a)]??=new Set();links[a.n]??=new Set()})
  for(const bloc of new Set(state.map(a=>a.fed).filter(Boolean))){
   const r=records[bloc]??={start:t,events:[],places:new Set()}
@@ -293,6 +304,9 @@ function subdivide(grid,w,d,ox,oy){
 }
 subdivide(worldGrid,2700,3,0,0)
 subdivide(keGrid,840,12,430,175)
+const islandId=P.findIndex((p,i)=>p[0]==='谢川县'&&P[parentId[i]][0]==='谢湾')
+if(islandId<0)throw Error('谢湾缺少谢川县')
+records['洪朝'].places.add(islandId)
 const paint=new Uint32Array(P.length+1),stripe=paint.slice(),realm=new Uint16Array(P.length+1),active=new Uint8Array(P.length+1)
 // Advance from all shared borders. For isolated landings choose the closest approach.
 function orderFront(ids,army,before){
@@ -426,13 +440,14 @@ for(let k=1;k<events.length;k++){
 }
 function activeFronts(t){return fronts.filter(f=>f.dates[0]<=t&&t<f.end)}
 function mapState(t){
- const s=events[indexAt(t)].control,out=parentId.map(i=>s[i])
+ const event=events[indexAt(t)],out=parentId.map(i=>event.control[i])
  for(let f of activeFronts(t))for(let j=0;j<f.dates.length&&f.dates[j]<=t;j++){
   for(let i of f.waves[j]){
    const target=f.goal[parentId[i]]
    out[i]=selfRule(f.event,target)?target:occupy(out[i],target)
   }
  }
+ if(event.island)out[islandId]=event.island
  return out
 }
 let steps=[...times].sort((a,b)=>a-b),T=-10400,S,mode='home',tab='feed',selected='',place=-1,timer,scale=1,X,Y,W,H,zoom=1,labels=[],areas=[]
@@ -513,7 +528,7 @@ function draw(fast=false){
  }
  let groups={}
  for(let i of areas)if(S[i].n)(groups[key(S[i])]??=[]).push(i)
- const capitals={百足国:T>=50605&&T<51210?stoneId:36,洪朝:T>=55907?43:T>=53809?40:T>=51210?stoneId:47,大洪西帝国:stoneId,玉朝:13,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
+ const capitals={百足国:T>=50605&&T<51210?stoneId:36,天程王国:51,上西拜:2,下西拜:7,洪朝:T>=islandStart?islandId:T>=57505?222:T>=55907?43:T>=53809?40:T>=51210?stoneId:47,大洪西帝国:stoneId,玉朝:13,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
  for(const [n,arr] of Object.entries(groups)){
   let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
  }
@@ -529,7 +544,8 @@ function draw(fast=false){
   }
  }
  if(labelFlags.realm&&T>=32400&&sc>1.3&&sc<6&&!S.some(a=>a.n===federation))text('菲 麦 联 邦',...mapPoint(324,250),Math.min(sc*6+6,22),'#16445b')
- let ordered=Object.entries(groups).sort(([a,p],[b,q])=>(b===selected)-(a===selected)||q.length-p.length)
+ const priority=n=>n===selected?2:T>=islandStart&&n==='洪朝'?1:0
+ let ordered=Object.entries(groups).sort(([a,p],[b,q])=>priority(b)-priority(a)||q.length-p.length)
  if(labelFlags.realm)for(let [n,arr] of ordered){
  let i=arr.find(i=>S[i].n===n)??arr[0],[x,y]=mapPoint(P[i][1],P[i][2])
  let font=Math.max(10,Math.min(microId(i)?22:21,sc*(microId(i)&&T<20602?1.45:4.5)+7))+Math.min(sc<1.6?1:3,arr.length-1)

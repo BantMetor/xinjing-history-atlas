@@ -1,13 +1,13 @@
 
 const tag=(n,i=-1)=>'<button class="tag" data-n="'+n+'" data-i="'+i+'"><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</button>',evButton=e=>'<button class="event '+(e.t===T?'sel':'')+'" data-t="'+e.t+'"><em>'+date(e.t)+'</em><b>'+e.title+'　›</b><p>'+e.body+'</p></button>'
 Object.assign(bio,{
- 洪朝:'457年，兰朵珂与岗臂在广阳共同称帝。两人各有家室，两系分别传位。女帝主政、戒日帝主军，东取岭田后用五年先灭沌、再灭混，收复联邦四处直辖地。465年月主兰朵珂征服天和，伤重去世，侄儿兰弥珂继位。472年日主岗臂病逝，子岗烈继位。双帝北取四港、西抵砂阙，512年困守石滩。538年陆怀朔在蜀拥立兰昭、岗宁，军政归相府，洪朝进入荆楚时期。西征菲塞斯后，陆怀朔在撤军时遇刺。559年双帝东迁，进入江南时期。裴绪据江南、谢湾与江阴渡，三岛各掌水军，金涌岬遥奉正朔。',
+ 洪朝:'457年，兰朵珂与岗臂在广阳共同称帝。两人各有家室，两系分别传位。女帝主政、戒日帝主军，东取岭田后用五年先灭沌、再灭混，收复联邦四处直辖地。465年月主兰朵珂征服天和，伤重去世，侄儿兰弥珂继位。472年日主岗臂病逝，子岗烈继位。双帝北取四港、西抵砂阙，512年困守石滩。538年陆怀朔在蜀拥立兰昭、岗宁，军政归相府，洪朝进入荆楚时期。西征菲塞斯后，陆怀朔在撤军时遇刺。559年双帝东迁，进入江南时期。裴绪据江南、谢湾与江阴渡，三岛各掌水军，金涌岬遥奉正朔。575年兰霁被俘遇害，江南月府绝嗣。岗临率残军渡海至谢川县，皇室与岛民同耕共渔，洪朝进入密岛时期。',
  波南共荣联邦:'563年塔苏弥、瑟迦纳、提萨尔为抵御昆里与菲麦而缔约。港口出船，山地供粮，三方轮流主持军议。',
  瓦伦提亚:'奥德里克受封蜀川六地，依靠蜀仓与栈道供养联邦东军。',
  奥斯维尔:'梅尔文接管怀楚旧境，辖荆楚和泽关，守卫联邦东部水道。',
  贝尔蒙特:'雷蒙德受封广阳与竹门，以矿税供军，旧日两教起兵地同归一邦。',
- 玉朝:'513年乌延钧在赤炉称帝，东灭莘达、靳罗。与菲麦联邦攻洪后，两军为四台税权交兵。532年尽得中原和珂地，北以大汗统部落，南以皇帝治郡县。552年乘洪军西征渡海，先取碣岛与氐，继取闽、南疆和广陵。',
- 大洪西帝国:'539年兰弥珂、岗烈在石滩另立一国，以沃谷为粮源。两帝共用旧印，独立加入菲麦联邦，国祚与蜀地洪朝分计。',
+ 玉朝:'513年乌延钧在赤炉称帝，东灭莘达、靳罗。与菲麦联邦攻洪后，两军为四台税权交兵。532年尽得中原和珂地，北以大汗统部落，南以皇帝治郡县。552年乘洪军西征渡海，先取碣岛与氐，继取闽、南疆和广陵。575年攻下江南，误认岗临溺亡，撤回追兵。',
+ 大洪西帝国:'539年兰弥珂、岗烈在石滩另立一国，以沃谷为粮源。两帝共用旧印，独立加入菲麦联邦，国祚与蜀地洪朝分计。江南兰氏绝嗣后，西洪兰氏旁支仍与岗氏共治。',
  拜月教:'嫀朝海岛贵族之女兰朵珂流亡广阳，曾为艺妓。她联络商人、文士赈灾，建立民族光复团体拜月教。与戒日教争夺正统失败后获礼遇，双方共建洪朝。',
  戒日教:'矿工之子岗臂为养家打拳。竹门矿难后率矿工起义，主张光复信竞。攻入广阳后与兰朵珂议和，成为洪朝戒日帝。两教都不以宗教立教。',
  赫勒迦汗国:'牧民兀尔浑统一西拜郊外诸部，转攻东拜，继灭阿泽缇，进逼麦斯。征服和治理同样残暴。大汗死后诸子分地，三汗并立。',
@@ -19,6 +19,10 @@ Object.assign(bio,{
  混朝:'北英铁奴拥立贺兰朔，以元阳为都。田赋归混廷征收，北庭握有军符，控制北方驿道。',
  沌朝:'陆衡受菲麦联邦扶立，治珂西城。辖中原新地、十二邑与闽港，联邦总督四地另行纳税。',
  瞿朝:'方承安在岭田即位，初掌民政。443年以承认北方和中原的割让换回军权和税关，方怀远吞并陵浦后被菲麦联邦杀害。继位诸帝受制于外使与宫变，末帝方宁开城降洪，历十一帝而亡。',
+ 天程王国:'575年三岛旧族拥立天和王室后裔沈望潮，定都天政。三镇各留船队，港税合一。',
+ 鎏金国:'金涌岬驻军后裔与当地各族通婚共居，575年共推岑阿勒为王，后以同灶之家合编户籍。',
+ 上西拜:'584年塞维安亲授长子维勒昂北境印玺，辖旧都与牧地，沿用《拜奥法典》。',
+ 下西拜:'584年次子安瑟尔受封南部港城，治卡姆斯瑞。南北分庭后仍互认债契。',
  天和王国:'天行、天健、天政三岛贵族开港后共推沈清和，废除祭司统军制，独立通商。465年沈清和开城，三岛归洪。',
  昆里神圣帝国:'萨迦兰以均泉军起兵，分庙田、除祭司特权，同时保留皇室庄园和世袭制。历铎、昆里、铎伽由此统一。洪军攻陷匈丽后帝廷迁往西原，一度仅辖四地。519年收复故地，并得沙彻与砂阙。',
  爨朝:'安佩尔凭借四座东城和弥津的互质协定守住珂东。让拉尔在七国进攻中战死，斯姆拉佩提依托弥国维持流亡王廷，最终败于佩拉姆。',
@@ -48,10 +52,14 @@ function dynasty(n){
   return '<details open><summary>'+([federation,bonan].includes(n)?'历任联席首领':'统治者世系')+' · '+kings.length+'</summary>'+kings.map(([t,person],i)=>{
   const office=['洪朝','大洪西帝国'].includes(n)?(person.startsWith('兰')?'月主':'日主'):null
   let end=kings.find(([next,name])=>next>t&&(!office||name[0]===person[0]))?.[0]||r.end||steps.at(-1)
-  if(office)person=office+' · '+person
+  if(n==='洪朝'&&office==='月主')end=Math.min(end,moonEnd)
+  if(office){
+   const single=n==='洪朝'&&office==='日主'&&(t>=moonEnd||T>=moonEnd&&end>moonEnd)
+   person=(single?'皇帝':office)+' · '+person
+  }
   return '<button class="reg" data-king="'+Math.max(t,r.start)+'" style="width:100%;text-align:left;gap:8px;color:'+(T>=t&&(T<end||!r.end&&T===steps.at(-1)&&end===T)?'var(--red)':'inherit')+'"><span>'+person+'</span><small>'+date(Math.max(t,r.start))+' — '+date(end)+(end===steps.at(-1)&&!r.end?'（卷末在位）':'')+'</small></button>'}).join('')+'</details>'
  }
- let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):572,pre=/队|群|部/.test(n),all=[]
+ let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):595,pre=/队|群|部/.test(n),all=[]
  const pool=Array.from('旻卓黎曜安罗烈渠河仓羽南夷楚昆沙温诺格弥苍舟丘泽桐辰云青穆仲微弘洛仪原陆宁平玄靖司灵伏晏纪弦辛野怀元熙昭丰长朔岩陶景临典初渊铜海谷枢芒柏赤桑井鹿川泉'),seed=Object.keys(records).indexOf(n)+1
  for(let [a,b] of [...(r.gaps||[]),[null,null]]){
  let stop=a?Math.max(start,year(a)-(a%100?0:1)):end;if(start===0)start=1;if(stop===0)stop=-1
@@ -88,7 +96,7 @@ function panel(){
  if(!r)html='<h2>选择一个政权</h2><p>点选地图上的领土或国名，查看兴亡、统治者与辖区。</p><button class="tag" id="find">浏览国名索引</button>'
  else{
  let ids=areas.filter(i=>S[i].n===n||S[i].occ===n||S[i].fed===n),a=S[place]||{},sub=S.find(x=>x.n==n)?.v
- html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元572年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
+ html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元595年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
  if([federation,bonan].includes(n))html+='<h3>自治成员</h3><p>'+(n===bonan?'共议防务，分担粮饷，各自保留内政与世系。':'共同外交，各自保有军队、统治者和法律。')+'</p>'+[...new Set(S.filter(x=>x.fed===n).map(x=>x.n))].map(x=>tag(x)).join('')
  if(S.some(x=>x.n===n&&x.fed))html+='<p>自治成员 · '+tag(S.find(x=>x.n===n&&x.fed).fed)+'</p>'
  if(a.occ)html+='<p>'+town(place)+' · 战时占领</p>原属'+tag(a.n,place)+'占领'+tag(a.occ,place)
@@ -132,7 +140,7 @@ function set(t,reset=false){
  if(reset||wideShift&&mode==='home'||old!=!!S[59].n)center();else draw();panel()
 }
 function go(t,reset=false){stop();selected='';place=-1;tab='feed';set(t,reset)}
-function locate(i){if(i<0)return;X=P[i][1];Y=P[i][2];scale=Math.max(scale,Math.min(W,H)/(microId(i)?52:128));draw()}
+function locate(i){if(i<0)return;X=P[i][1];Y=P[i][2];scale=Math.max(scale,Math.min(W,H)/(i===islandId?28:microId(i)?52:128));draw()}
 function country(n,i=-1){
  stop();if(!alive(n,T)&&!S.some(a=>a.occ===n)){tab='feed';set(records[n].start,true)}
  selected=n;place=i>=0?i:S.findIndex(x=>x.n==n||x.fed===n);tab='country'
@@ -158,10 +166,10 @@ $('slider').onchange=()=>{if(scrub){cancelAnimationFrame(scrub);scrub=0;go(steps
 $('forth').onclick=()=>go(events.find(e=>e.t>T)?.t??events.at(-1).t)
 function play(){if(timer)return stop();if(T==steps.at(-1))go(steps[0],true);$('play').textContent='Ⅱ';timer=setInterval(()=>move(1),+$('speed').value)}
 $('play').onclick=play;$('speed').onchange=()=>{if(timer){stop();play()}}
-$('jump').onclick=()=>{stop();$('num').max=year(T)>0?572:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
+$('jump').onclick=()=>{stop();$('num').max=year(T)>0?595:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
 $('cancel').onclick=()=>$('datebox').close()
 $('dateform').onsubmit=e=>{e.preventDefault();let y=$('bc').value<0?-$('num').value:+$('num').value;go(time(y),true);$('datebox').close()}
-$('bc').onchange=()=>{$('num').max=+$('bc').value===1?572:5276;if(+$('bc').value===1&&+$('num').value>572)$('num').value=572}
+$('bc').onchange=()=>{$('num').max=+$('bc').value===1?595:5276;if(+$('bc').value===1&&+$('num').value>595)$('num').value=595}
 $('fit').onclick=()=>{mode='home';set(T,true)}
 function magnify(k,x=W/2,y=H/2){let s=Math.min(65,Math.max(Math.min(W/900,H/600)*.7,scale*k));X+=(x-W/2)*(1/scale-1/s);Y+=(y-H/2)*(1/scale-1/s);scale=s;queueDraw()}
 $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(.72)
