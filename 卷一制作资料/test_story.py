@@ -7,7 +7,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto((Path.cwd().parent/'信竞历史图册·卷一.html').as_uri())
  ev=p.evaluate
- assert ev("T===46210&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
+ assert ev("T===51210&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
  assert ev("""()=>events.every(e=>e.s.every(a=>!a.occ||a.n&&records[a.occ])&&e.zone&&e.body)&&!steps.some(t=>year(t)===0)""")
  assert ev("events.every(e=>e.control.every((a,i)=>key(a)===key(e.s[i])))")
  assert ev("steps.some(t=>new Set(activeFronts(t).map(f=>f.title)).size>=3)&&steps.some(t=>!activeFronts(t).length)")
@@ -113,12 +113,43 @@ with sync_playwright() as w:
  assert ev("mapState(45912)[30].occ==='洪朝'&&mapState(46007)[30].v==='北英铁奴'&&mapState(46108)[30].occ==='洪朝'")
  p.click('#jump');p.fill('#num','462');p.click('#dateform button:last-child')
  assert ev("T===46200")
- ev("go(steps.at(-1),true)")
+ ev("go(46210,true)")
  assert ev("""T===46210&&[29,30,32,35,38,39,43,44,45,47,48,199,203,211,...Array.from({length:12},(_,i)=>59+i)].every(i=>S[i].n==='洪朝'&&!S[i].occ&&!S[i].v)
  &&S[49].n==='天和王国'&&S[12].n==='北英铁奴'&&S[162].occ==='东赫勒迦汗国'&&[159,160,161].every(i=>!S[i].occ&&S[i].fed===federation)
  &&S[56].n==='北骇斯特瑞'&&S[58].n==='南骇斯特瑞'&&records['东拜奥勒基'].end===45008&&records['阿泽缇'].end===45111""")
  ev("country('洪朝',47)")
  assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.dataset.king==='45702'&&b.style.color==='var(--red)').length===2")
+ for t,expected in [(46508,['日主 · 岗臂','月主 · 兰弥珂']),(47208,['月主 · 兰弥珂','日主 · 岗烈']),(51210,['月主 · 兰弥珂','日主 · 岗烈'])]:
+  ev(f"go({t},true);country('洪朝',47)")
+  assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.style.color==='var(--red)').map(b=>b.firstChild.textContent)")==expected
+ ev('go(steps.at(-1),true)')
+ assert ev("""()=>{const id=n=>P.findIndex(r=>r[0]===n),at=n=>S[id(n)],h=n=>at(n).n==='洪朝'&&!at(n).occ
+ return T===51210&&'参申 苇邑 流珀 金涌岬 砂阙 天政 天行 天健 石滩'.split(' ').every(h)
+ &&['莘达','靳罗','耶迦','提萨尔','昆里神圣帝国','乌勒罕国','赫牙汗国','斡岚国'].every(n=>S.some(a=>a.n===n))
+ &&events.filter(e=>e.t>=46210).every(e=>e.s[23].n==='昆里神圣帝国')
+ &&S.slice(0,baseCount).filter(a=>a.n==='昆里神圣帝国').length===4
+ &&records['北赫勒迦汗国'].end===47609&&records['天和王国'].end===46506
+ &&mapState(51106)[id('石滩')].occ==='洪朝'
+ &&['西衡','米拉达','百足','鸣峡','沃谷','平畴','雷谷','兹达'].every(n=>at(n).fed===federation&&!at(n).occ)
+ &&counties[id('石滩')].every(i=>S[i].n==='洪朝'&&!S[i].fed&&!S[i].occ)}""")
+ for width in [1370,390,320]:
+  p.set_viewport_size({'width':width,'height':820})
+  p.wait_for_timeout(150)
+  ev("magnify(1.45);X-=12;draw()")
+  view=ev("[X,Y,scale,T,labelFlags]")
+  p.click('#pureMap')
+  assert ev("""()=>document.body.classList.contains('pure')&&W===innerWidth&&H===innerHeight&&
+   [...document.querySelectorAll('aside,header,footer,#map>:not(canvas):not(#pureMap)')].every(n=>!n.getClientRects().length)""")
+  assert ev("[X,Y,scale,T,labelFlags]")==view
+  if width==390:p.keyboard.press('Escape')
+  else:p.click('#pureMap')
+  assert ev("[X,Y,scale,T,labelFlags]")==view and p.locator('aside').is_visible()
+ ev("go(51205,true)")
+ p.select_option('#speed','110')
+ p.click('#play')
+ p.click('#pureMap')
+ p.wait_for_function('T===51210&&!timer',timeout=10000)
+ p.click('#pureMap')
  print('passed',errors)
  assert not errors
  b.close()

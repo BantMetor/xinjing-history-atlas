@@ -1,4 +1,4 @@
-const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀'],[408,'嫀教战争'],[431,'三朝'],[443,'天和'],[447,'瞿末'],[452,'两教起义'],[457,'洪朝北伐'],[462,'洪朝统一']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
+const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀'],[408,'嫀教战争'],[431,'三朝'],[443,'天和'],[447,'瞿末'],[452,'两教起义'],[457,'洪朝北伐'],[462,'洪朝统一'],[463,'三岛南征'],[466,'两印共治'],[472,'日月新政'],[475,'东北海战'],[485,'昆里战争'],[495,'盐道西征'],[504,'洪朝极盛'],[510,'联邦之役'],[512,'石滩之围']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
 // Rasterize orthogonal map paths once. Cell 0 means water, others use district ID + 1.
@@ -390,9 +390,9 @@ function mapState(t){
 let steps=[...times].sort((a,b)=>a-b),T=-10400,S,mode='home',tab='feed',selected='',place=-1,timer,scale=1,X,Y,W,H,zoom=1,labels=[],areas=[]
 const indexAt=t=>events.findLastIndex(e=>e.t<=t),alive=(n,t)=>records[n].start<=t&&(!records[n].end||t<records[n].end)&&!records[n].gaps?.some(([a,b])=>a<=t&&t<b)
 function town(i){return i===206&&T>=33600?'碣堡':i===66&&T>=20602?'佢珂':i===60&&T>=20602?'珂西城':i===69&&T>=20602?'珂':P[i][0]}
-function layout(){
+function layout(preserve=false){
  if(W===$('cv').clientWidth&&H===$('cv').clientHeight&&$('cv').width===Math.floor(W*Math.min(devicePixelRatio,2)))return
- prevPaint='';W=$('cv').clientWidth;H=$('cv').clientHeight;let d=Math.min(2,devicePixelRatio);$('cv').width=W*d;$('cv').height=H*d;center()
+ prevPaint='';W=$('cv').clientWidth;H=$('cv').clientHeight;let d=Math.min(2,devicePixelRatio);$('cv').width=W*d;$('cv').height=H*d;preserve===true?draw():center()
 }
 function center(){
  let local=mode=='home',micro=local&&S[59].n&&T<20602
@@ -413,6 +413,7 @@ labelMenu.onchange=e=>{
 }
 document.addEventListener('pointerdown',e=>{if(!labelMenu.contains(e.target))labelMenu.open=false})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&labelMenu.open){labelMenu.open=false;labelMenu.querySelector('summary').focus()}})
+const stoneId=P.findIndex(r=>r[0]==='石滩')
 function draw(fast=false){
  if(!W||!S)return
  fast=fast===true
@@ -455,7 +456,7 @@ function draw(fast=false){
  const pen=ctx
  pen.setTransform(ctx.canvas.width/W,0,0,ctx.canvas.width/W,0,0)
  labels=[]
- const boxes=[[W-(innerWidth<=820?90:200),0,W,60],[0,0,Math.min(205,W*.52),62],[0,H-53,Math.min(335,W*.72),H],[W-60,H-145,W,H]]
+ const boxes=document.body.classList.contains('pure')?[[W-58,H-58,W,H]]:[[W-(innerWidth<=820?90:200),0,W,60],[0,0,Math.min(205,W*.52),62],[0,H-53,Math.min(335,W*.72),H],[W-60,H-185,W,H]]
  function text(str,x,y,size,color='#243531',weight=700,halo='#fff9dfc9'){
  pen.font=weight+' '+size+'px SimSun,serif';let w=pen.measureText(str).width/2+3,h=size*.61
  if(str.endsWith('县')&&Math.abs(x-W/2+(X-450.5)*sc)<w+2.8*sc&&Math.abs(y-H/2+(Y-218.7)*sc)<h+3.2*sc)return false
@@ -464,9 +465,14 @@ function draw(fast=false){
  }
  let groups={}
  for(let i of areas)if(S[i].n)(groups[key(S[i])]??=[]).push(i)
- const capitals={洪朝:47,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
+ const capitals={百足国:T>=50605?stoneId:36,洪朝:47,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
  for(const [n,arr] of Object.entries(groups)){
   let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
+ }
+ const markStone=labelFlags.place&&T>=51106&&sc>=.8
+ if(markStone){
+  const [x,y]=mapPoint(P[stoneId][1],P[stoneId][2])
+  text('石滩',x,y,sc<1.3?12:15,'#702d1b',700,'#fff4d9')
  }
  if(labelFlags.land&&sc<3.5){
   for(const [name,u,v] of [['元 陆',278,261],['非 岛',117,485]]){
@@ -486,6 +492,7 @@ function draw(fast=false){
  }
  for(let i of areas){
  let [n,u,v]=P[i],[x,y]=mapPoint(u,v),a=S[i],cap=groups[key(a)]?.[0]==i;n=town(i)
+ if(markStone&&i===stoneId)continue
  if(i>=baseCount&&sc<6)continue
  if(microId(i)&&T>=20602&&sc<5&&!cap)continue
  if(x< -30||x>W+30||y< -30||y>H+30||!a.n||sc<(microId(i)?3:cap?.95:1.85))continue

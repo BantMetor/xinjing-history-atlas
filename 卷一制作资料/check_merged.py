@@ -11,7 +11,7 @@ with sync_playwright() as w:
  for width in [1370,821,768,390,320]:
   p.set_viewport_size({'width':width,'height':820})
   p.wait_for_timeout(150)
-  print(width,ev("""()=>{let coords=new Set(),over=[];for(let t of [-527600,-47393,101,12001,38312,40709,41110,43106,44309,45402,45702,46210]){
+  print(width,ev("""()=>{let coords=new Set(),over=[];for(let t of [-527600,-47393,101,12001,38312,40709,41110,43106,44309,45402,45702,46210,46508,47208,47609,49406,51106,51210]){
    go(t,true);coords.add(['prev','play','next'].map(n=>{let r=$(n).getBoundingClientRect();return [r.x,r.y]}).join('/'));if($('jump').scrollWidth>$('jump').clientWidth)over.push(t)
   }return [[...coords],over,document.documentElement.scrollWidth]}"""))
  print(ev("""()=>{let v=[];for(let b of $('zones').children){b.click();v.push([b.textContent,T,paper.querySelectorAll('.event').length,events.filter(e=>e.zone.includes(zone)).length])}return v}"""))
