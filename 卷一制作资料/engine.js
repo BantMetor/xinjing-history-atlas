@@ -1,4 +1,51 @@
-const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[[-5276,'穹宰'],[-4992,'乾识'],[-4028,'喀翼'],[-2563,'赫辛'],[-2198,'伏甘'],[-494,'祖湖'],[-410,'歼山'],[-322,'奕林'],[-215,'碧湖'],[-104,'洛谷'],[1,'爨朝'],[120,'昕朝'],[206,'辕朝'],[272,'霓朝'],[295,'渠朝'],[372,'隆朝'],[396,'隆嫀'],[408,'嫀教战争'],[431,'三朝'],[443,'天和'],[447,'瞿末'],[452,'两教起义'],[457,'洪朝北伐'],[462,'洪朝统一'],[463,'三岛南征'],[466,'两印共治'],[472,'日月新政'],[475,'东北海战'],[485,'昆里战争'],[495,'盐道西征'],[504,'洪朝极盛'],[510,'联邦之役'],[512,'洪朝西时期'],[513,'玉朝东征'],[519,'两强攻洪'],[527,'玉菲争地'],[533,'蜀川三分'],[538,'洪朝荆楚时期'],[539,'两洪并立']],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
+const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('paper'),ages=[
+[-5276, '穹宰', '徽庄最早的猎场'],
+[-4992, '乾识', '枝条围猎与林地迁徙'],
+[-4028, '喀翼', '石器交换与河谷冲突'],
+[-2563, '赫辛', '城邑兴起与三邑同盟'],
+[-2198, '伏甘', '细石器与邦国扩张'],
+[-494, '祖湖', '九十三国 · 五盟争水'],
+[-410, '歼山', '四十七国 · 山道争夺'],
+[-322, '奕林', '二十八国 · 平原兼并'],
+[-215, '碧湖', '十三国 · 重返祖湖'],
+[-104, '洛谷', '十二国 · 东西对峙'],
+[1, '爨朝', '东部爨廷与西部七国'],
+[120, '昕朝', '七王归一与太阳将起兵'],
+[206, '辕朝', '太阳帝国的扩张'],
+[272, '霓朝', '霓族政变与佢珂起义'],
+[295, '渠朝', '南方经营与废奴之争'],
+[372, '隆朝', '耕农新政与三岛战争'],
+[396, '隆嫀', '影秦教兴起至碣堡停战'],
+[408, '嫀教战争', '碣堡停战、两次西征与西北反攻'],
+[431, '三朝', '混、沌、瞿并立与海上嫀廷'],
+[443, '天和', '天和立国、瞿朝扩张与西方部族兴起'],
+[447, '瞿末', '岭田弑君、割地与西方大战'],
+[452, '两教起义', '广阳与竹门起义，两教争夺正统'],
+[457, '洪朝北伐', '广阳双帝东征，先沌后混'],
+[462, '洪朝统一', '渡禾决战与元阳陷落'],
+[463, '三岛南征', '天和覆亡与幼主继位'],
+[466, '两印共治', '岗臂辅政与三岛复耕'],
+[472, '日月新政', '第二代双帝筹建远征军'],
+[475, '东北海战', '三国割地与北汗三分'],
+[485, '昆里战争', '昆里迁都与西原和约'],
+[495, '盐道西征', '沙彻覆亡与砂阙驻军'],
+[504, '洪朝极盛', '四方军费与广阳议征'],
+[510, '联邦之役', '两路西进与联邦反击'],
+[512, '洪朝西时期', '粮道断绝，双帝守孤城'],
+[513, '玉朝东征', '北英铁奴建玉，东征莘达与靳罗'],
+[519, '两强攻洪', '玉朝与菲麦合兵，洪军精锐尽失'],
+[527, '玉菲争地', '四台税权之争与南北分治'],
+[533, '蜀川三分', '陆怀朔兼并蜀川，氐与怀楚归附'],
+[538, '洪朝荆楚时期', '兰昭、岗宁即位，军政归于相府'],
+[539, '两洪并立', '蜀廷与石滩分奉两对日月双帝'],
+[543, '两洪争统', '蜀廷征粮造舟，石滩倚联邦自守'],
+[548, '西征菲塞斯', '洪军连破四城，兵止西洪界外'],
+[552, '撤军兵变', '玉军南渡，陆怀朔遇刺，诸将争权'],
+[555, '联邦入蜀', '栈原失陷，蜀廷屡易日月两主'],
+[559, '洪朝江南时期', '双帝东迁，菲麦分封西方贵族'],
+[563, '波南结盟', '西南三方互保，广阳再归菲麦'],
+[567, '江南分镇', '诸镇共奉双帝，各掌兵船与关税']
+],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
 // Rasterize orthogonal map paths once. Cell 0 means water, others use district ID + 1.
@@ -139,7 +186,7 @@ function queueDraw(){if(!pending)pending=requestAnimationFrame(()=>{pending=0;pr
 let state=P.map(()=>({})),last={}
 for(let i=59;i<71;i++)for(let j=0;j<i;j++)if(j>=59||[29,30,14,15,35,32,38].includes(j))adj.push([i,j])
 for(let i=59;i<71;i++)for(let j=71;j<P.length;j++)if([29,30,14,15,35,32,38].includes(P[j][5]))adj.push([i,j])
-const federation='菲麦联邦',fedName=a=>a.fed&&a.n+'@'+a.fed
+const federation='菲麦联邦',bonan='波南共荣联邦',fedName=a=>a.fed&&a.n+'@'+a.fed
 const key=a=>a.occ||a.n,code=a=>a.occ||fedName(a)||a.n&&(a.v?a.n+'@'+a.v:a.n)
 const edge=(a,b)=>{if(a&&b&&a!=b){(links[a]??=new Set()).add(b);(links[b]??=new Set()).add(a)}}
 for(let line of raw.trim().split(/\r?\n/)){
@@ -153,11 +200,11 @@ for(let line of raw.trim().split(/\r?\n/)){
  let e={t,title,body,ids,zone:zones[when],s:state.slice()};events.push(e)
  let now={}
  state.forEach((a,i)=>{if(!a.n)return;let r=records[a.n]??={start:t,events:[],places:new Set()};r.places.add(i);(now[a.n]??=[]).push(i);links[code(a)]??=new Set();links[a.n]??=new Set()})
- if(state.some(a=>a.fed)){
-  let r=records[federation]??={start:t,events:[],places:new Set()}
-  now[federation]??=[];links[federation]??=new Set()
-  state.forEach((a,i)=>{if(a.fed){r.places.add(i);now[federation].push(i)}})
-  if(body.includes('联邦')||body.includes('菲麦'))people.add(federation)
+ for(const bloc of new Set(state.map(a=>a.fed).filter(Boolean))){
+  const r=records[bloc]??={start:t,events:[],places:new Set()}
+  now[bloc]??=[];links[bloc]??=new Set()
+  state.forEach((a,i)=>{if(a.fed===bloc){r.places.add(i);now[bloc].push(i)}})
+  if(bloc===federation ? /菲麦|联邦/.test(body)&&!body.includes('波南') : (title+body).includes('波南'))people.add(bloc)
  }
  for(let n in last)if(!now[n])records[n].end=t
  for(let n in now)if(!last[n]&&records[n].end){(records[n].gaps??=[]).push([records[n].end,t]);delete records[n].end}
@@ -181,6 +228,7 @@ for(let k of Object.keys(links).filter(k=>k.includes('@'))){
 const fedHues=['#a0ccda','#6894bd','#84b6b0','#b7cbe4','#6a9c9e','#5884a5','#87b6d7','#bfdee0']
 Object.assign(colors,{'混朝@北英铁奴':'#bbc88c','沌朝@菲麦联邦':'#a0b8db','瞿朝@菲麦联邦':'#e6c093','嫀朝@菲麦联邦':'#afcfce'})
 for(const [j,n] of ['麦斯','菲麦','菲塞斯','弥塞兰','维勒安','绍国','百足国','雷谷国'].entries())colors[n+'@'+federation]=fedHues[j]
+Object.assign(colors,{'瓦伦提亚@菲麦联邦':'#7694c6','奥斯维尔@菲麦联邦':'#72bab6','贝尔蒙特@菲麦联邦':'#acbde6','塔苏弥@波南共荣联邦':'#a7bf76','提萨尔@波南共荣联邦':'#cfac59','瑟迦纳@波南共荣联邦':'#789d67'})
 const times=new Set(events.map(e=>e.t))
 function stride(y){return y<-4000?100:y<-2200?50:y<-1000?10:y<-494?5:1}
 for(let i=-5276;i<0;i+=stride(i))times.add(time(i))
@@ -465,7 +513,7 @@ function draw(fast=false){
  }
  let groups={}
  for(let i of areas)if(S[i].n)(groups[key(S[i])]??=[]).push(i)
- const capitals={百足国:T>=50605&&T<51210?stoneId:36,洪朝:T>=53809?40:T>=51210?stoneId:47,大洪西帝国:stoneId,玉朝:13,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
+ const capitals={百足国:T>=50605&&T<51210?stoneId:36,洪朝:T>=55907?43:T>=53809?40:T>=51210?stoneId:47,大洪西帝国:stoneId,玉朝:13,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
  for(const [n,arr] of Object.entries(groups)){
   let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
  }

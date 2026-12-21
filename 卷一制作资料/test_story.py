@@ -7,7 +7,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto((Path.cwd().parent/'信竞历史图册·卷一.html').as_uri())
  ev=p.evaluate
- assert ev("T===54210&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
+ assert ev("T===57210&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
  assert ev("""()=>events.every(e=>e.s.every(a=>!a.occ||a.n&&records[a.occ])&&e.zone&&e.body)&&!steps.some(t=>year(t)===0)""")
  assert ev("events.every(e=>e.control.every((a,i)=>key(a)===key(e.s[i])))")
  assert ev("steps.some(t=>new Set(activeFronts(t).map(f=>f.title)).size>=3)&&steps.some(t=>!activeFronts(t).length)")
@@ -144,6 +144,23 @@ with sync_playwright() as w:
  for nation,expected in [('洪朝',['月主 · 兰昭','日主 · 岗宁']),('大洪西帝国',['月主 · 兰弥珂','日主 · 岗烈'])]:
   ev(f"country('{nation}')")
   assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.style.color==='var(--red)').map(b=>b.firstChild.textContent)")==expected
+ ev("go(55108,true)")
+ assert ev("[21,167,168,170].every(i=>S[i].occ==='洪朝')&&S.every(a=>a.n!=='大洪西帝国'||!a.occ)")
+ ev("go(55907,true)")
+ assert ev("S[40].occ===federation&&S[43].n==='洪朝'")
+ ev("go(57210,true)")
+ assert ev("""()=>{let a=S.slice(0,baseCount)
+ return a.filter(x=>x.fed===bonan).length===10&&new Set(a.filter(x=>x.fed===bonan).map(x=>x.n)).size===3
+ &&[35,42,44,45,48].every(i=>a[i].n==='玉朝')
+ &&[43,49,50,51,153].every(i=>a[i].n==='洪朝')
+ &&[40,41,46,47].every(i=>a[i].fed===federation)
+ &&new Set(a.filter((_,i)=>P[i][5]>=56&&P[i][5]<=58).map(x=>x.n)).size===9}""")
+ ev("country('洪朝')")
+ assert ev("paper.querySelectorAll('.reg').length===20")
+ assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.style.color==='var(--red)').map(b=>b.firstChild.textContent)")==['日主 · 岗临','月主 · 兰霁']
+ for bloc,yes,no in [('波南共荣联邦','塔苏弥','瓦伦提亚'),('菲麦联邦','瓦伦提亚','塔苏弥')]:
+  ev(f"country('{bloc}')")
+  assert ev(f"""paper.querySelector('[data-n="{yes}"]')!==null&&paper.querySelector('[data-n="{no}"]')===null""")
  for width in [1370,390,320]:
   p.set_viewport_size({'width':width,'height':820})
   p.wait_for_timeout(150)
@@ -156,12 +173,16 @@ with sync_playwright() as w:
   if width==390:p.keyboard.press('Escape')
   else:p.click('#pureMap')
   assert ev("[X,Y,scale,T,labelFlags]")==view and p.locator('aside').is_visible()
- ev("go(54107,true)")
+ ev("go(57203,true)")
  p.select_option('#speed','110')
  p.click('#play')
  p.click('#pureMap')
- p.wait_for_function('T===54210&&!timer',timeout=10000)
+ p.wait_for_function('T===57210&&!timer',timeout=10000)
  p.click('#pureMap')
+ assert ev("""()=>ages.every(([y,name,desc])=>{
+  go(y*100,true)
+  return !!desc&&paper.textContent.includes(name)&&paper.textContent.includes(desc)&&!paper.textContent.includes('undefined')
+ })""")
  print('passed',errors)
  assert not errors
  b.close()
