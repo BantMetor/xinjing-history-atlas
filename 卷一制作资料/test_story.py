@@ -7,8 +7,15 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto((Path.cwd().parent/'信竞历史图册·卷一.html').as_uri())
  ev=p.evaluate
- assert ev("T===64410&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
+ assert ev("T===70010&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
  assert ev("""()=>events.every(e=>e.s.every(a=>!a.occ||a.n&&records[a.occ])&&e.zone&&e.body)&&!steps.some(t=>year(t)===0)""")
+ assert ev("Object.keys(records).every(n=>!dynasty(n).includes('undefined'))")
+ ev("go(62709,true);country('大洪西帝国')")
+ assert ev("""()=>[61502,62306,64102,64206].every(t=>{
+  const row=paper.querySelector('[data-king="'+t+'"]')
+  return row&&/^(日主 · 岗|月主 · 兰)[一-鿿]{2}$/.test(row.firstChild.textContent)
+ })""")
+ ev("go(64410,true);tab='feed';panel()")
  assert ev("events.every(e=>e.control.every((a,i)=>key(a)===key(e.s[i])))")
  assert ev("steps.some(t=>new Set(activeFronts(t).map(f=>f.title)).size>=3)&&steps.some(t=>!activeFronts(t).length)")
  assert ev("""fronts.every(f=>{let taken=new Set()
@@ -126,7 +133,7 @@ with sync_playwright() as w:
  assert ev("""()=>{const id=n=>P.findIndex(r=>r[0]===n),at=n=>S[id(n)],h=n=>at(n).n==='洪朝'&&!at(n).occ
  return T===51210&&'参申 苇邑 流珀 金涌岬 砂阙 天政 天行 天健 石滩'.split(' ').every(h)
  &&['莘达','靳罗','耶迦','提萨尔','昆里神圣帝国','乌勒罕国','赫牙汗国','斡岚国'].every(n=>S.some(a=>a.n===n))
- &&events.filter(e=>e.t>=46210).every(e=>e.s[23].n==='昆里神圣帝国')
+ &&events.filter(e=>e.t>=46210&&e.t<65004).every(e=>e.s[23].n==='昆里神圣帝国')
  &&S.slice(0,baseCount).filter(a=>a.n==='昆里神圣帝国').length===4
  &&records['北赫勒迦汗国'].end===47609&&records['天和王国'].end===46506
  &&mapState(51106)[id('石滩')].occ==='洪朝'
@@ -247,11 +254,46 @@ with sync_playwright() as w:
    &&S.every((a,i)=>(a.n==='徽朝')===([39,40,41,42,43,44,45,46,47,48,55].includes(P[i][5])))
    &&reigns['歙朝'].length===16&&records['歙朝'].end===64410&&dynasty('徽朝').includes('澜绍衡')
  }""")
- ev("go(64408,true)")
+ # County sovereignty must survive non-sequential seeks, including a lost seat.
+ assert ev("""()=>{
+  const id=n=>P.findIndex(p=>p[0]===n), at=n=>S[id(n)]
+  const cities='西原 白坳 罗岑 历原 麦库 匈丽 长蒲 车岭 鼎革 铎原 左戍 卜沙台'.split(' ')
+  const lords='大蜀 闰 北蜀 狄 汉 镇南 燕 芜凉 北凉 后宁 南凉 殷 春 后蜀 弗 广南 唐'.split(' ')
+  const count=n=>S.filter(a=>a.n===n).length
+  go(65004,true)
+  if(records['昆里神圣帝国'].end!==65004||!cities.every(n=>at(n).n===n&&!at(n).v&&!at(n).fed))return false
+  go(65304,true)
+  if(!cities.every(n=>['长蒲','麦库','罗岑'].includes(n)?at(n).fed===federation:at(n).v==='徽朝'))return false
+  go(66106,true)
+  if(!['鸣礁','东汐','新信'].every(n=>at(n).n==='黑帆共和国'))return false
+  go(69502,true)
+  if(count('芜凉')!==3||at('梯田').n!=='北凉'||!lords.every(n=>count(n)&&alive(n,T)))return false
+  go(69609,true)
+  if(at('盐廪').n!=='闰'||count('后宁')!==4||!alive('后宁',T)||records['后宁'].end!==69702)return false
+  go(69902,true)
+  if(at('邢苑').n!=='北蜀'||at('邢苑').occ||at('邢关县').occ!=='大蜀')return false
+  go(70010,true)
+  const end=JSON.stringify(S)
+  go(64410,true)
+  if(!counties[id('谢湾')].every(i=>S[i].n==='徽朝'))return false
+  go(70010,true)
+  return JSON.stringify(S)===end&&count('彧朝')===5&&reigns['徽朝'].length===15&&records['徽朝'].end===70010
+   &&['谢湾','谢渚县','谢塘县','谢泉县','谢川县'].every(n=>at(n).n==='彧朝')
+   &&at('谢关县').n==='闰'&&at('谢阴县').n==='春'&&at('谢阳县').n==='春'&&at('谢渡县').n==='唐'
+   &&at('山渚县').n==='大蜀'&&at('流山').n==='后蜀'&&at('雨渚县').n==='唐'&&at('雨山').n==='南凉'
+   &&lords.filter(n=>count(n)&&alive(n,T)).length===13&&['后宁','弗','北蜀','芜凉'].every(n=>!alive(n,T)&&!count(n))
+   &&cities.every(n=>!at(n).v)&&!at('雷谷').fed&&!at('雷谷').v&&at('雷谷').n==='雷谷国'
+   &&['卡姆河口','安摩罗'].every(n=>at(n).n==='赫牙汗国')&&at('卡姆斯瑞').n==='下西拜'
+   &&new Set(S.filter((_,i)=>[56,57,58].includes(P[i][5])).map(a=>a.n)).size===5
+   &&S.slice(0,baseCount).filter(a=>a.n==='纳温赫提亚').length===9
+   &&at('达斯温').occ==='东赫勒迦汗国'&&S.every((a,i)=>!a.occ||parentId[i]===id('达斯温'))
+   &&events.filter(e=>e.local).every(e=>countyEdges.every(([i,j])=>code(e.s[i])===code(e.s[j])||colors[code(e.s[i])]!==colors[code(e.s[j])]))
+ }""")
+ ev("go(70006,true)")
  p.select_option('#speed','110')
  p.click('#play')
  p.click('#pureMap')
- p.wait_for_function('T===64410&&!timer',timeout=10000)
+ p.wait_for_function('T===70010&&!timer',timeout=10000)
  p.click('#pureMap')
  assert ev("""()=>ages.every(([y,name,desc])=>{
   go(y*100,true)

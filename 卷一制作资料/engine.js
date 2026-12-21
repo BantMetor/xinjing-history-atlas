@@ -60,7 +60,12 @@ const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('pape
 [627, '两军复峡', '雷谷与歙军击退联邦反攻'],
 [633, '非岛七国', '北岸与南岸各有一国被兼并'],
 [637, '沙彻割印', '昆里失地，波南共荣联邦扩张'],
-[644, '歙禅于徽', '澜绍衡迫萧怀瑾禅让，建立徽朝']
+[644, '歙禅于徽', '澜绍衡迫萧怀瑾禅让，建立徽朝'],
+[661, '黑帆立国', '三国海盗在汐诺共立船长议会'],
+[674, '灯市借饷', '灵山通宵演戏，禁军却靠借款领饷'],
+[689, '密送谢湾', '彧崇护送徽帝出京'],
+[695, '十七国并立', '郡县分属诸军，谢湾诏令难行'],
+[700, '谢湾建彧', '彧崇迫徽帝禅位，仅有一城四县']
 ],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
@@ -207,58 +212,6 @@ const key=a=>a.occ||a.n,code=a=>a.occ||fedName(a)||a.n&&(a.v?a.n+'@'+a.v:a.n)
 const edge=(a,b)=>{if(a&&b&&a!=b){(links[a]??=new Set()).add(b);(links[b]??=new Set()).add(a)}}
 // 谢川县是谢湾的离岛。玉廷收取谢湾降册时，岛上仍奉洪朝。
 const islandStart=57510,islandReturn=60104,moonEnd=57506
-for(let line of raw.trim().split(/\r?\n/)){
- let [when,ops,title,body]=line.split(' '),[y,m=0]=when.split('.').map(Number),t=time(y,m),ids=[],people=new Set()
- if(t===-49398)state[33]=state[34]={}
- if(ops!='-')for(let op of ops.split(',')){
- let [,i,f,n]=op.match(/^(\d+)([~!*^]?)(.+)$/);i=+i;ids.push(i);let a=state[i];people.add(a.n);people.add(a.occ);people.add(a.v);people.add(a.fed)
- state[i]=n==='未辟'?{}:f==='^'?{...a,military:n}:f==='*'?{...a,fed:n}:f=='~'?{...a,v:n=='自由'?null:n}:f=='!'?{...a,occ:n===a.n?null:n}:{n}
- if(n!='自由')people.add(n)
- }
- let e={t,title,body,ids,zone:zones[when],s:state.slice()};events.push(e)
- let now={}
- if(t>=islandStart&&t<islandReturn){
-  e.island={n:'洪朝'}
-  now[e.island.n]=[]
- }
- state.forEach((a,i)=>{if(!a.n)return;let r=records[a.n]??={start:t,events:[],places:new Set()};r.places.add(i);(now[a.n]??=[]).push(i);links[code(a)]??=new Set();links[a.n]??=new Set()})
- for(const bloc of new Set(state.map(a=>a.fed).filter(Boolean))){
-  const r=records[bloc]??={start:t,events:[],places:new Set()}
-  now[bloc]??=[];links[bloc]??=new Set()
-  state.forEach((a,i)=>{if(a.fed===bloc){r.places.add(i);now[bloc].push(i)}})
-  if(bloc===federation ? /菲麦|联邦/.test(body)&&!body.includes('波南') : (title+body).includes('波南'))people.add(bloc)
- }
- for(let n in last)if(!now[n])records[n].end=t
- for(let n in now)if(!last[n]&&records[n].end){(records[n].gaps??=[]).push([records[n].end,t]);delete records[n].end}
- for(let n in records)if(people.has(n)||body.includes(n)||title.includes(n)||n===federation&&t>=32400&&title.includes('菲麦'))records[n].events.push(e)
- last=now
- for(let [i,j] of adj)edge(code(state[i]),code(state[j]))
-}
-const palette='#dbab77 #89b7ae #ce9083 #a7bb81 #8da9cb #d5bd70 #b19ac5 #93c5d1 #d9a2b7 #b7b991 #91a08a #daa18e #8ebc93 #acb1d3 #dda664 #b48f81 #89bfc0 #e3c899 #b8a477 #aabcb5 #d29861 #a995ac #a2c5ac #bab0a3'.split(' '),colors={}
-let rgb=c=>c.match(/\w\w/g).map(x=>parseInt(x,16)),dist=(a,b)=>Math.hypot(...rgb(a).map((x,i)=>x-rgb(b)[i])),tint=(c,k)=>'#'+rgb(c).map(x=>Math.round(x+(255-x)*k).toString(16).padStart(2,'0')).join('')
-for(let n of Object.keys(links).sort((a,b)=>links[b].size-links[a].size).sort((a,b)=>+a.includes('@')-+b.includes('@'))){
- let used=[...links[n]].map(x=>colors[x]).filter(Boolean),pool=n.includes('@')?[.42,.68,.28,.55].map(k=>tint(colors[n.split('@')[1]],k)):palette
- let score=c=>Math.min(500,...used.map(v=>dist(c,v)))
- colors[n]=pool.slice().sort((a,b)=>score(b)-score(a))[0]
-}
-Object.assign(colors,{玉朝:'#438d85','大洪西帝国@菲麦联邦':'#ad627e',洪朝:'#c66046',拜月教:'#a380b7',戒日教:'#dba248',赫勒迦汗国:'#b15b4a',西赫勒迦汗国:'#cb895b',北赫勒迦汗国:'#769855',东赫勒迦汗国:'#b05e7f',北骇斯特瑞:'#ab8563',南骇斯特瑞:'#559698',菲麦联邦:'#316785',混朝:'#879f6b',沌朝:'#7698bd',瞿朝:'#c78050',天和王国:'#549e93',昆里神圣帝国:'#bf8059',爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
-for(let k of Object.keys(links).filter(k=>k.includes('@'))){
- let [name,master]=k.split('@'),used=[...links[k]].map(n=>colors[n]).filter(Boolean)
- let score=v=>Math.min(...used.map(q=>dist(q,v)),500)
- colors[k]=[.35,.65,.49,.22,.72,.58,.41,.28,.53,.77].map(f=>tint(colors[master],f)).sort((a,b)=>score(b)-score(a))[0]
-}
-const fedHues=['#a0ccda','#6894bd','#84b6b0','#b7cbe4','#6a9c9e','#5884a5','#87b6d7','#bfdee0']
-Object.assign(colors,{'混朝@北英铁奴':'#bbc88c','沌朝@菲麦联邦':'#a0b8db','瞿朝@菲麦联邦':'#e6c093','嫀朝@菲麦联邦':'#afcfce'})
-for(const [j,n] of ['麦斯','菲麦','菲塞斯','弥塞兰','维勒安','绍国','百足国','雷谷国'].entries())colors[n+'@'+federation]=fedHues[j]
-Object.assign(colors,{'瓦伦提亚@菲麦联邦':'#7694c6','奥斯维尔@菲麦联邦':'#72bab6','贝尔蒙特@菲麦联邦':'#acbde6','塔苏弥@波南共荣联邦':'#a7bf76','提萨尔@波南共荣联邦':'#cfac59','瑟迦纳@波南共荣联邦':'#789d67'})
-Object.assign(colors,{北玉朝:'#488777',南玉朝:'#75b5c9',灵山洪朝:'#c25b43',江南洪朝:'#d49d45',蜀川洪朝:'#996494',歙朝:'#a4454d',氐地义军:'#92ae64',竹门义军:'#bf8561'})
-const times=new Set(events.map(e=>e.t))
-function stride(y){return y<-4000?100:y<-2200?50:y<-1000?10:y<-494?5:1}
-for(let i=-5276;i<0;i+=stride(i))times.add(time(i))
-for(let y=-494;y<0;y++)times.add(y*100)
-for(let y=1;y<=year(events.at(-1).t);y++)times.add(time(y))
-for(let e of events)times.add(time(year(e.t)))
-
 // Retain each original id for its seat. Partition the same raster used by hit tests.
 const counties=P.map((_,i)=>[i]),neighbors=[]
 // Keep county names unique and stable through changes of government.
@@ -318,6 +271,68 @@ subdivide(worldGrid,2700,3,0,0)
 subdivide(keGrid,840,12,430,175)
 const islandId=P.findIndex((p,i)=>p[0]==='谢川县'&&P[parentId[i]][0]==='谢湾')
 if(islandId<0)throw Error('谢湾缺少谢川县')
+const localIds=new Map(P.map((p,i)=>[p[0],i]))
+const countyEdges=neighbors.flatMap((set,i)=>[...set].filter(j=>j>i).map(j=>[i,j]))
+for(let line of raw.trim().split(/\r?\n/)){
+ let [when,ops,title,body]=line.split(' '),[y,m=0]=when.split('.').map(Number),t=time(y,m),ids=[],people=new Set()
+ if(t===-49398)state[33]=state[34]={}
+ // From the first local order onward, keep the full settlement ledger.
+ if(ops.includes('@')&&state.length===baseCount)state=parentId.map(i=>state[i])
+ const local=state.length>baseCount
+ if(ops!='-')for(let op of ops.split(',')){
+ let [,unit,f,n]=op.match(/^(@[^=]+=|\d+)([~!*^]?)(.+)$/)
+ const single=unit.startsWith('@'),id=single?localIds.get(unit.slice(1,-1)):+unit
+ if(id==null)throw Error('未知县或治所 '+unit)
+ for(const i of local&&!single?counties[id]:[id]){
+ ids.push(i);let a=state[i];people.add(a.n);people.add(a.occ);people.add(a.v);people.add(a.fed)
+ state[i]=n==='未辟'?{}:f==='^'?{...a,military:n}:f==='*'?{...a,fed:n}:f=='~'?{...a,v:n=='自由'?null:n}:f=='!'?{...a,occ:n===a.n?null:n}:{n}
+ }
+ if(n!='自由')people.add(n)
+ }
+ let e={t,title,body,ids,local,zone:zones[when],s:state.slice()};events.push(e)
+ let now={}
+ if(t>=islandStart&&t<islandReturn){
+  e.island={n:'洪朝'}
+  now[e.island.n]=[]
+ }
+ state.forEach((a,i)=>{if(!a.n)return;let r=records[a.n]??={start:t,events:[],places:new Set()};r.places.add(i);(now[a.n]??=[]).push(i);links[code(a)]??=new Set();links[a.n]??=new Set()})
+ for(const bloc of new Set(state.map(a=>a.fed).filter(Boolean))){
+  const r=records[bloc]??={start:t,events:[],places:new Set()}
+  now[bloc]??=[];links[bloc]??=new Set()
+  state.forEach((a,i)=>{if(a.fed===bloc){r.places.add(i);now[bloc].push(i)}})
+  if(bloc===federation ? /菲麦|联邦/.test(body)&&!body.includes('波南') : (title+body).includes('波南'))people.add(bloc)
+ }
+ for(let n in last)if(!now[n])records[n].end=t
+ for(let n in now)if(!last[n]&&records[n].end){(records[n].gaps??=[]).push([records[n].end,t]);delete records[n].end}
+ for(let n in records)if(people.has(n)||(n.length>1||t<69002)&&(body.includes(n)||title.includes(n))||n===federation&&t>=32400&&title.includes('菲麦'))records[n].events.push(e)
+ last=now
+ for(let [i,j] of local?countyEdges:adj)edge(code(state[i]),code(state[j]))
+}
+const palette='#dbab77 #89b7ae #ce9083 #a7bb81 #8da9cb #d5bd70 #b19ac5 #93c5d1 #d9a2b7 #b7b991 #91a08a #daa18e #8ebc93 #acb1d3 #dda664 #b48f81 #89bfc0 #e3c899 #b8a477 #aabcb5 #d29861 #a995ac #a2c5ac #bab0a3'.split(' '),colors={}
+let rgb=c=>c.match(/\w\w/g).map(x=>parseInt(x,16)),dist=(a,b)=>Math.hypot(...rgb(a).map((x,i)=>x-rgb(b)[i])),tint=(c,k)=>'#'+rgb(c).map(x=>Math.round(x+(255-x)*k).toString(16).padStart(2,'0')).join('')
+for(let n of Object.keys(links).sort((a,b)=>links[b].size-links[a].size).sort((a,b)=>+a.includes('@')-+b.includes('@'))){
+ let used=[...links[n]].map(x=>colors[x]).filter(Boolean),pool=n.includes('@')?[.42,.68,.28,.55].map(k=>tint(colors[n.split('@')[1]],k)):palette
+ let score=c=>Math.min(500,...used.map(v=>dist(c,v)))
+ colors[n]=pool.slice().sort((a,b)=>score(b)-score(a))[0]
+}
+Object.assign(colors,{玉朝:'#438d85','大洪西帝国@菲麦联邦':'#ad627e',洪朝:'#c66046',拜月教:'#a380b7',戒日教:'#dba248',赫勒迦汗国:'#b15b4a',西赫勒迦汗国:'#cb895b',北赫勒迦汗国:'#769855',东赫勒迦汗国:'#b05e7f',北骇斯特瑞:'#ab8563',南骇斯特瑞:'#559698',菲麦联邦:'#316785',混朝:'#879f6b',沌朝:'#7698bd',瞿朝:'#c78050',天和王国:'#549e93',昆里神圣帝国:'#bf8059',爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
+for(let k of Object.keys(links).filter(k=>k.includes('@'))){
+ let [name,master]=k.split('@'),used=[...links[k]].map(n=>colors[n]).filter(Boolean)
+ let score=v=>Math.min(...used.map(q=>dist(q,v)),500)
+ colors[k]=[.35,.65,.49,.22,.72,.58,.41,.28,.53,.77].map(f=>tint(colors[master],f)).sort((a,b)=>score(b)-score(a))[0]
+}
+const fedHues=['#a0ccda','#6894bd','#84b6b0','#b7cbe4','#6a9c9e','#5884a5','#87b6d7','#bfdee0']
+Object.assign(colors,{'混朝@北英铁奴':'#bbc88c','沌朝@菲麦联邦':'#a0b8db','瞿朝@菲麦联邦':'#e6c093','嫀朝@菲麦联邦':'#afcfce'})
+for(const [j,n] of ['麦斯','菲麦','菲塞斯','弥塞兰','维勒安','绍国','百足国','雷谷国'].entries())colors[n+'@'+federation]=fedHues[j]
+Object.assign(colors,{'瓦伦提亚@菲麦联邦':'#7694c6','奥斯维尔@菲麦联邦':'#72bab6','贝尔蒙特@菲麦联邦':'#acbde6','塔苏弥@波南共荣联邦':'#a7bf76','提萨尔@波南共荣联邦':'#cfac59','瑟迦纳@波南共荣联邦':'#789d67'})
+Object.assign(colors,{北玉朝:'#488777',南玉朝:'#75b5c9',灵山洪朝:'#c25b43',江南洪朝:'#d49d45',蜀川洪朝:'#996494',歙朝:'#a4454d',氐地义军:'#92ae64',竹门义军:'#bf8561'})
+const times=new Set(events.map(e=>e.t))
+function stride(y){return y<-4000?100:y<-2200?50:y<-1000?10:y<-494?5:1}
+for(let i=-5276;i<0;i+=stride(i))times.add(time(i))
+for(let y=-494;y<0;y++)times.add(y*100)
+for(let y=1;y<=year(events.at(-1).t);y++)times.add(time(y))
+for(let e of events)times.add(time(year(e.t)))
+
 records['洪朝'].places.add(islandId)
 const paint=new Uint32Array(P.length+1),stripe=paint.slice(),realm=new Uint16Array(P.length+1),active=new Uint8Array(P.length+1)
 // Advance from all shared borders. For isolated landings choose the closest approach.
@@ -401,6 +416,8 @@ function occupy(old,target){
 events[0].control=events[0].s
 for(let k=1;k<events.length;k++){
  const e=events[k],prev=events[k-1],groups=new Map(),story=e.title+e.body
+ // Local campaigns explicitly date each seizure and settlement.
+ if(e.local){e.control=e.s;continue}
  const raid=/(?:直捣|直取|直袭|突袭|奔袭)(?:首都|京师|都城|珂都)/.test(story)
  const reorganization=/^(歼山四十七国|奕林二十八国|碧湖十三国|洛谷十二国|疾灵之灾)$/.test(e.title)
  // Later entries explicitly distinguish conquests from transfers by treaty.
@@ -452,7 +469,7 @@ for(let k=1;k<events.length;k++){
 }
 function activeFronts(t){return fronts.filter(f=>f.dates[0]<=t&&t<f.end)}
 function mapState(t){
- const event=events[indexAt(t)],out=parentId.map(i=>event.control[i])
+ const event=events[indexAt(t)],out=event.local?event.control.slice():parentId.map(i=>event.control[i])
  for(let f of activeFronts(t))for(let j=0;j<f.dates.length&&f.dates[j]<=t;j++){
   for(let i of f.waves[j]){
    const target=f.goal[parentId[i]]
@@ -540,7 +557,7 @@ function draw(fast=false){
  }
  let groups={}
  for(let i of areas)if(S[i].n)(groups[key(S[i])]??=[]).push(i)
- const capitals={百足国:T>=50605&&T<51210?stoneId:36,天程王国:51,上西拜:2,下西拜:7,北玉朝:13,南玉朝:32,灵山洪朝:39,江南洪朝:43,蜀川洪朝:40,歙朝:39,洪朝:T>=islandReturn?39:T>=islandStart?islandId:T>=57505?222:T>=55907?43:T>=53809?40:T>=51210?stoneId:47,大洪西帝国:stoneId,玉朝:13,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
+ const capitals={徽朝:T>=68905?localIds.get('谢湾'):39,彧朝:localIds.get('谢湾'),闰:39,唐:44,后宁:T>=69609?localIds.get('廪关县'):localIds.get('盐廪'),北凉:localIds.get('泽乡'),广南:48,镇南:localIds.get('泽关'),黑帆共和国:55,赫牙汗国:localIds.get('伊摩尔'),百足国:T>=50605&&T<51210?stoneId:36,天程王国:51,上西拜:2,下西拜:7,北玉朝:13,南玉朝:32,灵山洪朝:39,江南洪朝:43,蜀川洪朝:40,歙朝:39,洪朝:T>=islandReturn?39:T>=islandStart?islandId:T>=57505?222:T>=55907?43:T>=53809?40:T>=51210?stoneId:47,大洪西帝国:stoneId,玉朝:13,拜月教:47,戒日教:227,赫勒迦汗国:82,西赫勒迦汗国:82,北赫勒迦汗国:5,东赫勒迦汗国:6,北骇斯特瑞:56,南骇斯特瑞:58,混朝:29,沌朝:60,瞿朝:225,天和王国:51,昆里神圣帝国:T>=49309?23:27,爨朝:69,昕朝:60,辕朝:60,霓朝:60,渠朝:66,隆朝:69,嫀朝:T>=43103?51:44,北英铁奴:13,西拜奥勒基:2,东拜奥勒基:4,希牟拉:57,骇斯特瑞:58,天政帝国:51,塔苏弥:180}
  for(const [n,arr] of Object.entries(groups)){
   let j=arr.indexOf(capitals[n]);if(j>0)arr.unshift(...arr.splice(j,1))
  }
@@ -556,7 +573,7 @@ function draw(fast=false){
   }
  }
  if(labelFlags.realm&&T>=32400&&sc>1.3&&sc<6&&!S.some(a=>a.n===federation))text('菲 麦 联 邦',...mapPoint(324,250),Math.min(sc*6+6,22),'#16445b')
- const priority=n=>n===selected?2:T>=59602&&T<islandReturn&&['洪朝','灵山洪朝','江南洪朝','蜀川洪朝','大洪西帝国'].includes(n)?1:T>=islandStart&&n==='洪朝'?1:0
+ const priority=n=>n===selected?3:n==='彧朝'||T>=68905&&n==='徽朝'?2:T>=59602&&T<islandReturn&&['洪朝','灵山洪朝','江南洪朝','蜀川洪朝','大洪西帝国'].includes(n)?1:T>=islandStart&&n==='洪朝'?1:0
  let ordered=Object.entries(groups).sort(([a,p],[b,q])=>priority(b)-priority(a)||q.length-p.length)
  if(labelFlags.realm)for(let [n,arr] of ordered){
  let i=arr.find(i=>S[i].n===n)??arr[0],[x,y]=mapPoint(P[i][1],P[i][2])

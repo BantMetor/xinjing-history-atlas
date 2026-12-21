@@ -7,6 +7,8 @@ def expand(P,hist):
   if a.isdigit():return [i for i,p in enumerate(P) if p[5]==int(a)]
   if '-' in a:
    lo,hi=map(int,a.split('-'));return sum((ids(str(k)) for k in range(lo,hi+1)),[])
+  # @ marks one county or seat, resolved after the browser subdivides the map.
+  if a.startswith('@'):return [a+'=']
   return [byname[a]]
  zone={}
  for line in hist:

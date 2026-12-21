@@ -25,7 +25,9 @@ Object.assign(bio,{
  北玉朝:'乌延朔留守北廷，遣兵南讨乌延绍。东赫勒迦乘虚东进，北玉失去白毡台和勒回。618年再割洛绒、骆鹄，次年分裂为四国。',
  南玉朝:'乌延绍南征兵败，拒绝回朝受审，在中原称帝。北守元阳，南以碣岛为海上据点。',
  歙朝:'萧宝新以玉朝军官起兵灵山，借洪朝旧号兼并南方各军。601年秘密毒杀归来的密岛皇族，603年废岗简，定都灵山。东取汐诺，西援雷谷，稻米、织造与海贸俱盛。十六帝后，萧怀瑾被迫禅位。',
- 徽朝:'澜绍衡早年率歙军征服汐诺，复援雷谷。受命托孤后渐掌兵财，644年迫萧怀瑾禅位，定都灵山，沿用海关旧契。',
+ 徽朝:'澜绍衡早年率歙军征服汐诺，复援雷谷。受命托孤后渐掌兵财，644年迫萧怀瑾禅位，定都灵山，沿用海关旧契。海贸衰退后，田赋与借款一度支撑朝廷，随后各镇截留钱粮。700年澜应初在谢湾禅位。',
+ 彧朝:'彧崇掌禁军转饷，密送徽帝至谢湾，欲借帝命调兵。诸镇拒诏，700年逼帝禅位。建国时仅有谢湾市区及谢渚、谢塘、谢泉、谢川四县。',
+ 黑帆共和国:'徽、南玉、天程三国海盗合取汐诺，各船队推举船长组成议会，每四年选举一位统领。黑帆是各船公认的通行标志。',
  乌犁斯坦:'北玉西营退入乌犁岭后，赤炉军拥立乌延赫，收编旧骑，以赤炉为都。',
  英泽斯坦:'北英诸寨共立迦木黎，建都英泽，以山林所产换取战马。',
  沃莘斯坦:'参申诸仓推苏勒温为君，建都沃莘，开市通粮，春日贷种。',
@@ -35,7 +37,7 @@ Object.assign(bio,{
  上西拜:'584年塞维安亲授长子维勒昂北境印玺，辖旧都与牧地，沿用《拜奥法典》。',
  下西拜:'584年次子安瑟尔受封南部港城，治卡姆斯瑞。南北分庭后仍互认债契。',
  天和王国:'天行、天健、天政三岛贵族开港后共推沈清和，废除祭司统军制，独立通商。465年沈清和开城，三岛归洪。',
- 昆里神圣帝国:'萨迦兰以均泉军起兵，分庙田、除祭司特权，同时保留皇室庄园和世袭制。历铎、昆里、铎伽由此统一。洪军攻陷匈丽后帝廷迁往西原，一度仅辖四地。519年收复故地，并得沙彻与砂阙。后败于波南，失去砂阙、彻泉、赭泽、沙彻。至644年匈丽、鼎革已不听调遣。',
+ 昆里神圣帝国:'萨迦兰以均泉军起兵，分庙田、除祭司特权，同时保留皇室庄园和世袭制。历铎、昆里、铎伽由此统一。洪军攻陷匈丽后帝廷迁往西原，一度仅辖四地。519年收复故地，并得沙彻与砂阙。后败于波南，失去砂阙、彻泉、赭泽、沙彻。至644年匈丽、鼎革已不听调遣，650年分裂为十二座城邦。',
  爨朝:'安佩尔凭借四座东城和弥津的互质协定守住珂东。让拉尔在七国进攻中战死，斯姆拉佩提依托弥国维持流亡王廷，最终败于佩拉姆。',
  昕朝:'穆佩拉穆齐把西部联盟改为世袭王朝。六王拒服，直到佩拉姆收兵权、灭爨廷才完成统一。四代承平之后，桑尼尔经祖湖两败、奕林反胜，在洛谷结束昕朝。',
  辕朝:'桑尼尔自号轩辕御垒，首称皇帝。辕军西取徽庄、北定元阳、南破碣族。太阳帝死后，世族先后拥立两名幼帝，霓族与球族合兵夺取珂西城。',
@@ -79,7 +81,7 @@ function extendLine(n,list,stop,family=''){
   if(e.t>t&&e.t<=stop&&e.body.includes(last))anchor=e.t
  for(let j=0;;j++){
   const k=(seed+year(t)*317+j*911)>>>0
-  const term=n===bonan?3:n===federation?12:19+k%13
+  const term=n==='黑帆共和国'?4:n===bonan?3:n===federation?12:19+k%13
   t=time(year(t)+term,t%100)
   if(t<=anchor)t=time(year(anchor)+1,t%100)
   if(t>=stop)break
@@ -88,7 +90,7 @@ function extendLine(n,list,stop,family=''){
   else{
    let v=k
    do{
-    name=(family||(root>=29&&root<56?last[0]:syll[v%16]))+syll[(v>>4)%16]+syll[(v>>8)%16]
+    name=(family||(root>=29&&root<56?last[0]:syll[v%16]))+syll[(v>>>4)%16]+syll[(v>>>8)%16]
     v+=17
    }while(used.has(name))
   }
@@ -115,7 +117,7 @@ function dynasty(n){
   }
   return '<button class="reg" data-court="'+(court||'')+'" data-king="'+Math.max(t,r.start)+'" style="width:100%;text-align:left;gap:8px;color:'+(T>=t&&(T<end||!r.end&&T===steps.at(-1)&&end===T)?'var(--red)':'inherit')+'"><span>'+person+'</span><small>'+date(Math.max(t,r.start))+' — '+date(end)+(end===steps.at(-1)&&!r.end?'（卷末在位）':'')+'</small></button>'}).join('')+'</details>'
  }
- let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):644,pre=/队|群|部/.test(n),all=[]
+ let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):700,pre=/队|群|部/.test(n),all=[]
  const pool=Array.from('旻卓黎曜安罗烈渠河仓羽南夷楚昆沙温诺格弥苍舟丘泽桐辰云青穆仲微弘洛仪原陆宁平玄靖司灵伏晏纪弦辛野怀元熙昭丰长朔岩陶景临典初渊铜海谷枢芒柏赤桑井鹿川泉'),seed=Object.keys(records).indexOf(n)+1
  for(let [a,b] of [...(r.gaps||[]),[null,null]]){
  let stop=a?Math.max(start,year(a)-(a%100?0:1)):end;if(start===0)start=1;if(stop===0)stop=-1
@@ -125,7 +127,7 @@ function dynasty(n){
  let loc=[...r.places][0],root=P[loc][5]
  if(root<=28||root===35||root===44||root>=49&&root<59){
  let syll=(root>=56?'珀 罕 赫 迦 诺 姆 牟 摩 芮 达 洛 希 斐 纳 乌 珂':root>=11&&root<19?'迭 乌 朔 牙 忽 赫 黎 阿 麓 温 昂 祁 里 瓦 罗 兀':root>=19&&root<=28?'阿 瑟 施 里 弥 拉 迦 苏 达 温 萨 尔 罕 麦 罗 缇':'奥 拜 勒 纳 伊 泰 孜 安 菲 维 梅 罗 斯 希 赫 塔').split(' ')
- person=syll[k%16]+syll[(k>>4)%16]+syll[(k>>8)%16]+(k%4?'':'恩')
+ person=syll[k%16]+syll[(k>>>4)%16]+syll[(k>>>8)%16]+(k%4?'':'恩')
  }
  all.push('<div class="reg"><span>'+person+'</span><small>'+date(time(y))+(l==y?'':' — '+date(time(l)))+'</small></div>')
  y=l+1;if(y===0)y=1;j++
@@ -152,7 +154,7 @@ function panel(){
  if(!r)html='<h2>选择一个政权</h2><p>点选地图上的领土或国名，查看兴亡、统治者与辖区。</p><button class="tag" id="find">浏览国名索引</button>'
  else{
  let ids=areas.filter(i=>S[i].n===n||S[i].occ===n||S[i].fed===n),a=S[place]||{},sub=S.find(x=>x.n==n)?.v
- html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元644年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
+ html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元700年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
  if([federation,bonan].includes(n))html+='<h3>自治成员</h3><p>'+(n===bonan?'共议防务，分担粮饷，各自保留内政与世系。':'共同外交，各自保有军队、统治者和法律。')+'</p>'+[...new Set(S.filter(x=>x.fed===n).map(x=>x.n))].map(x=>tag(x)).join('')
  if(S.some(x=>x.n===n&&x.fed))html+='<p>自治成员 · '+tag(S.find(x=>x.n===n&&x.fed).fed)+'</p>'
  if(a.occ)html+='<p>'+town(place)+' · 战时占领</p>原属'+tag(a.n,place)+'占领'+tag(a.occ,place)
@@ -222,10 +224,10 @@ $('slider').onchange=()=>{if(scrub){cancelAnimationFrame(scrub);scrub=0;go(steps
 $('forth').onclick=()=>go(events.find(e=>e.t>T)?.t??events.at(-1).t)
 function play(){if(timer)return stop();if(T==steps.at(-1))go(steps[0],true);$('play').textContent='Ⅱ';timer=setInterval(()=>move(1),+$('speed').value)}
 $('play').onclick=play;$('speed').onchange=()=>{if(timer){stop();play()}}
-$('jump').onclick=()=>{stop();$('num').max=year(T)>0?644:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
+$('jump').onclick=()=>{stop();$('num').max=year(T)>0?700:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
 $('cancel').onclick=()=>$('datebox').close()
 $('dateform').onsubmit=e=>{e.preventDefault();let y=$('bc').value<0?-$('num').value:+$('num').value;go(time(y),true);$('datebox').close()}
-$('bc').onchange=()=>{$('num').max=+$('bc').value===1?644:5276;if(+$('bc').value===1&&+$('num').value>644)$('num').value=644}
+$('bc').onchange=()=>{$('num').max=+$('bc').value===1?700:5276;if(+$('bc').value===1&&+$('num').value>700)$('num').value=700}
 $('fit').onclick=()=>{mode='home';set(T,true)}
 function magnify(k,x=W/2,y=H/2){let s=Math.min(65,Math.max(Math.min(W/900,H/600)*.7,scale*k));X+=(x-W/2)*(1/scale-1/s);Y+=(y-H/2)*(1/scale-1/s);scale=s;queueDraw()}
 $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(.72)
