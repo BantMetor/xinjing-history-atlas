@@ -7,7 +7,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto((Path.cwd().parent/'信竞历史图册·卷一.html').as_uri())
  ev=p.evaluate
- assert ev("T===51210&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
+ assert ev("T===54210&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
  assert ev("""()=>events.every(e=>e.s.every(a=>!a.occ||a.n&&records[a.occ])&&e.zone&&e.body)&&!steps.some(t=>year(t)===0)""")
  assert ev("events.every(e=>e.control.every((a,i)=>key(a)===key(e.s[i])))")
  assert ev("steps.some(t=>new Set(activeFronts(t).map(f=>f.title)).size>=3)&&steps.some(t=>!activeFronts(t).length)")
@@ -122,7 +122,7 @@ with sync_playwright() as w:
  for t,expected in [(46508,['日主 · 岗臂','月主 · 兰弥珂']),(47208,['月主 · 兰弥珂','日主 · 岗烈']),(51210,['月主 · 兰弥珂','日主 · 岗烈'])]:
   ev(f"go({t},true);country('洪朝',47)")
   assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.style.color==='var(--red)').map(b=>b.firstChild.textContent)")==expected
- ev('go(steps.at(-1),true)')
+ ev('go(51210,true)')
  assert ev("""()=>{const id=n=>P.findIndex(r=>r[0]===n),at=n=>S[id(n)],h=n=>at(n).n==='洪朝'&&!at(n).occ
  return T===51210&&'参申 苇邑 流珀 金涌岬 砂阙 天政 天行 天健 石滩'.split(' ').every(h)
  &&['莘达','靳罗','耶迦','提萨尔','昆里神圣帝国','乌勒罕国','赫牙汗国','斡岚国'].every(n=>S.some(a=>a.n===n))
@@ -132,6 +132,18 @@ with sync_playwright() as w:
  &&mapState(51106)[id('石滩')].occ==='洪朝'
  &&['西衡','米拉达','百足','鸣峡','沃谷','平畴','雷谷','兹达'].every(n=>at(n).fed===federation&&!at(n).occ)
  &&counties[id('石滩')].every(i=>S[i].n==='洪朝'&&!S[i].fed&&!S[i].occ)}""")
+ ev("go(54210,true)")
+ assert ev("""()=>{const a=n=>S[P.findIndex(p=>p[0]===n)],west='大洪西帝国'
+ return S.slice(0,baseCount).filter(x=>x.n===west).length===2&&['石滩','沃谷'].every(n=>a(n).n===west&&a(n).fed===federation)
+ &&['平畴','百足'].every(n=>a(n).n==='百足国')&&['氐','荆楚','泽关'].every(n=>a(n).v==='洪朝')
+ &&['金涌岬','蜀','川渝','广阳'].every(n=>a(n).n==='洪朝')
+ &&['参申','苇邑','流珀','中原','元阳','弥津','旧台'].every(n=>a(n).n==='玉朝')
+ &&['白坳','沙彻','匈丽','鼎革','砂阙'].every(n=>a(n).n==='昆里神圣帝国')
+ &&new Set(P.slice(0,baseCount).flatMap((p,i)=>p[5]>=56&&p[5]<=58?[S[i].n]:[])).size===11
+ &&records['西赫勒迦汗国'].end===52903&&a('流金角').n==='耶迦'}""")
+ for nation,expected in [('洪朝',['月主 · 兰昭','日主 · 岗宁']),('大洪西帝国',['月主 · 兰弥珂','日主 · 岗烈'])]:
+  ev(f"country('{nation}')")
+  assert ev("Array.from(paper.querySelectorAll('.reg')).filter(b=>b.style.color==='var(--red)').map(b=>b.firstChild.textContent)")==expected
  for width in [1370,390,320]:
   p.set_viewport_size({'width':width,'height':820})
   p.wait_for_timeout(150)
@@ -144,11 +156,11 @@ with sync_playwright() as w:
   if width==390:p.keyboard.press('Escape')
   else:p.click('#pureMap')
   assert ev("[X,Y,scale,T,labelFlags]")==view and p.locator('aside').is_visible()
- ev("go(51205,true)")
+ ev("go(54107,true)")
  p.select_option('#speed','110')
  p.click('#play')
  p.click('#pureMap')
- p.wait_for_function('T===51210&&!timer',timeout=10000)
+ p.wait_for_function('T===54210&&!timer',timeout=10000)
  p.click('#pureMap')
  print('passed',errors)
  assert not errors

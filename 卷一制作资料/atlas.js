@@ -1,7 +1,9 @@
 
 const tag=(n,i=-1)=>'<button class="tag" data-n="'+n+'" data-i="'+i+'"><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</button>',evButton=e=>'<button class="event '+(e.t===T?'sel':'')+'" data-t="'+e.t+'"><em>'+date(e.t)+'</em><b>'+e.title+'　›</b><p>'+e.body+'</p></button>'
 Object.assign(bio,{
- 洪朝:'457年，兰朵珂与岗臂在广阳共同称帝。两人各有家室，两系分别传位。女帝主政、戒日帝主军，东取岭田后用五年先灭沌、再灭混，收复联邦四处直辖地。465年月主兰朵珂征服天和，伤重去世，侄儿兰弥珂继位。472年日主岗臂病逝，子岗烈继位。双帝北取四港、西抵砂阙，512年困守石滩。',
+ 洪朝:'457年，兰朵珂与岗臂在广阳共同称帝。两人各有家室，两系分别传位。女帝主政、戒日帝主军，东取岭田后用五年先灭沌、再灭混，收复联邦四处直辖地。465年月主兰朵珂征服天和，伤重去世，侄儿兰弥珂继位。472年日主岗臂病逝，子岗烈继位。双帝北取四港、西抵砂阙，512年困守石滩。538年陆怀朔在蜀拥立兰昭、岗宁，军政归相府，洪朝进入荆楚时期。',
+ 玉朝:'513年乌延钧在赤炉称帝，东灭莘达、靳罗。与菲麦联邦攻洪后，两军为四台税权交兵。532年尽得中原和珂地，北以大汗统部落，南以皇帝治郡县。',
+ 大洪西帝国:'539年兰弥珂、岗烈在石滩另立一国，以沃谷为粮源。两帝共用旧印，独立加入菲麦联邦，国祚与蜀地洪朝分计。',
  拜月教:'嫀朝海岛贵族之女兰朵珂流亡广阳，曾为艺妓。她联络商人、文士赈灾，建立民族光复团体拜月教。与戒日教争夺正统失败后获礼遇，双方共建洪朝。',
  戒日教:'矿工之子岗臂为养家打拳。竹门矿难后率矿工起义，主张光复信竞。攻入广阳后与兰朵珂议和，成为洪朝戒日帝。两教都不以宗教立教。',
  赫勒迦汗国:'牧民兀尔浑统一西拜郊外诸部，转攻东拜，继灭阿泽缇，进逼麦斯。征服和治理同样残暴。大汗死后诸子分地，三汗并立。',
@@ -14,7 +16,7 @@ Object.assign(bio,{
  沌朝:'陆衡受菲麦联邦扶立，治珂西城。辖中原新地、十二邑与闽港，联邦总督四地另行纳税。',
  瞿朝:'方承安在岭田即位，初掌民政。443年以承认北方和中原的割让换回军权和税关，方怀远吞并陵浦后被菲麦联邦杀害。继位诸帝受制于外使与宫变，末帝方宁开城降洪，历十一帝而亡。',
  天和王国:'天行、天健、天政三岛贵族开港后共推沈清和，废除祭司统军制，独立通商。465年沈清和开城，三岛归洪。',
- 昆里神圣帝国:'萨迦兰以均泉军起兵，分庙田、除祭司特权，同时保留皇室庄园和世袭制。历铎、昆里、铎伽由此统一。洪军攻陷匈丽后帝廷迁往西原，仍辖四地。',
+ 昆里神圣帝国:'萨迦兰以均泉军起兵，分庙田、除祭司特权，同时保留皇室庄园和世袭制。历铎、昆里、铎伽由此统一。洪军攻陷匈丽后帝廷迁往西原，一度仅辖四地。519年收复故地，并得沙彻与砂阙。',
  爨朝:'安佩尔凭借四座东城和弥津的互质协定守住珂东。让拉尔在七国进攻中战死，斯姆拉佩提依托弥国维持流亡王廷，最终败于佩拉姆。',
  昕朝:'穆佩拉穆齐把西部联盟改为世袭王朝。六王拒服，直到佩拉姆收兵权、灭爨廷才完成统一。四代承平之后，桑尼尔经祖湖两败、奕林反胜，在洛谷结束昕朝。',
  辕朝:'桑尼尔自号轩辕御垒，首称皇帝。辕军西取徽庄、北定元阳、南破碣族。太阳帝死后，世族先后拥立两名幼帝，霓族与球族合兵夺取珂西城。',
@@ -22,7 +24,7 @@ Object.assign(bio,{
  渠朝:'徐悟性以起义军建立第三王朝，立史官、颁新历，保留庄园奴隶制。南征和朝贡把势力推至南疆。碣岛再起义后，废奴与复奴之争摧毁朝廷，徐闻子向慕容云海交权。',
  隆朝:'慕容云海起于故秦，以耕农制重建赋税。疾灵大疫使南方分裂，历代南征终使三岛、蜀川和西部三城进入隆朝势力范围。姑侄之变后王权衰微，菲麦收复三地，影秦教军攻陷珂都。慕容疑南走碣堡。408年议和后孤堡又守十六年，424年东线舰队断绝海运，隆亡。',
  嫀朝:'阳幽子统合三岛教团和南方农军，凭快船控制沿海，在闽定都。隆境人口向南迁移后，嫀军水陆合击珂都，继取徽庄、故秦和灵山。两次嫀教战争先后折损北军和西军。431年退往三岛，教团加税激起内乱，443年贵族开港，王室覆亡。',
- 菲麦联邦:'麦斯、菲麦与菲塞斯以共同信仰和河运法庭为基础组成自治联邦，西达勒元、南抵大宛。拜奥勒基东征时联邦被迫集中西线，丢失绍、百足、雷谷。勒元解围后，联邦重返东方。411年领有四处直辖地，430年扶植沌朝，战后仍由总督管辖四地。',
+ 菲麦联邦:'麦斯、菲麦与菲塞斯以共同信仰和河运法庭为基础组成自治联邦，西达勒元、南抵大宛。拜奥勒基东征时联邦被迫集中西线，丢失绍、百足、雷谷。勒元解围后，联邦重返东方。411年领有四处直辖地，430年扶植沌朝，459年失去四地。532年放弃中原与珂地，539年接纳大洪西帝国。',
  北英铁奴:'铁勒温吸纳英弥尔林场和军镇，建立北岭强权。徽庄战败后丢失元阳，向西又受到草原三部牵制。嫀军北上时，北英铁奴重返元阳，兼并洛绒、骆鹄，接受边部贡马，随后扶植混朝。',
  拜奥勒基:'前286年曾短暂击败西洋联军。七港税制使王廷重建舰队，先后兼并南北海岸与山地矿区。东征军攻陷勒元，却因疫病、断粮和港口反叛而败退。海港和山地各立一帝。',
  希牟拉:'凭高地林场控制造船木料，希牟拉先后征服北岸与南岬，统一非岛。大喷发后的征粮引发内战，王室退守米亚泽，最终失去最后的山地据点。',
@@ -40,12 +42,12 @@ function dynasty(n){
  if(reigns[n]){
   let kings=reigns[n].map(s=>{let [,y,m,name]=s.match(/^(\d+)(?:\.(\d+))?(.+)$/);return [time(+y,+m||0),name]})
   return '<details open><summary>'+(n===federation?'历任联席首领':'统治者世系')+' · '+kings.length+'</summary>'+kings.map(([t,person],i)=>{
-  const office=n==='洪朝'?({'兰朵珂':'月主','兰弥珂':'月主','岗臂':'日主','岗烈':'日主'}):null
+  const office=['洪朝','大洪西帝国'].includes(n)?({'兰昭':'月主','岗宁':'日主','兰朵珂':'月主','兰弥珂':'月主','岗臂':'日主','岗烈':'日主'}):null
   let end=kings.find(([next,name])=>next>t&&(!office||office[name]===office[person]))?.[0]||r.end||steps.at(-1)
   if(office)person=office[person]+' · '+person
   return '<button class="reg" data-king="'+Math.max(t,r.start)+'" style="width:100%;text-align:left;gap:8px;color:'+(T>=t&&(T<end||!r.end&&T===steps.at(-1)&&end===T)?'var(--red)':'inherit')+'"><span>'+person+'</span><small>'+date(Math.max(t,r.start))+' — '+date(end)+(end===steps.at(-1)&&!r.end?'（卷末在位）':'')+'</small></button>'}).join('')+'</details>'
  }
- let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):512,pre=/队|群|部/.test(n),all=[]
+ let start=year(r.start),end=r.end?Math.max(start,year(r.end)-(r.end%100?0:1)):542,pre=/队|群|部/.test(n),all=[]
  const pool=Array.from('旻卓黎曜安罗烈渠河仓羽南夷楚昆沙温诺格弥苍舟丘泽桐辰云青穆仲微弘洛仪原陆宁平玄靖司灵伏晏纪弦辛野怀元熙昭丰长朔岩陶景临典初渊铜海谷枢芒柏赤桑井鹿川泉'),seed=Object.keys(records).indexOf(n)+1
  for(let [a,b] of [...(r.gaps||[]),[null,null]]){
  let stop=a?Math.max(start,year(a)-(a%100?0:1)):end;if(start===0)start=1;if(stop===0)stop=-1
@@ -82,7 +84,7 @@ function panel(){
  if(!r)html='<h2>选择一个政权</h2><p>点选地图上的领土或国名，查看兴亡、统治者与辖区。</p><button class="tag" id="find">浏览国名索引</button>'
  else{
  let ids=areas.filter(i=>S[i].n===n||S[i].occ===n||S[i].fed===n),a=S[place]||{},sub=S.find(x=>x.n==n)?.v
- html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元512年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
+ html='<div class="kicker">'+date(r.start)+' — '+(r.end?date(r.end)+'退出版图':'公元542年 · 卷末')+'</div><h2><i class="dot" style="background:'+colors[n]+'"></i>'+n+'</h2>'
  if(n===federation)html+='<h3>自治成员</h3><p>共同外交，各自保有军队、统治者和法律。</p>'+[...new Set(S.filter(x=>x.fed).map(x=>x.n))].map(x=>tag(x)).join('')
  if(S.some(x=>x.n===n&&x.fed))html+='<p>自治成员 · '+tag(federation)+'</p>'
  if(a.occ)html+='<p>'+town(place)+' · 战时占领</p>原属'+tag(a.n,place)+'占领'+tag(a.occ,place)
@@ -152,10 +154,10 @@ $('slider').onchange=()=>{if(scrub){cancelAnimationFrame(scrub);scrub=0;go(steps
 $('forth').onclick=()=>go(events.find(e=>e.t>T)?.t??events.at(-1).t)
 function play(){if(timer)return stop();if(T==steps.at(-1))go(steps[0],true);$('play').textContent='Ⅱ';timer=setInterval(()=>move(1),+$('speed').value)}
 $('play').onclick=play;$('speed').onchange=()=>{if(timer){stop();play()}}
-$('jump').onclick=()=>{stop();$('num').max=year(T)>0?512:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
+$('jump').onclick=()=>{stop();$('num').max=year(T)>0?542:5276;$('num').value=Math.abs(year(T));$('bc').value=year(T)<0?-1:1;$('datebox').showModal()}
 $('cancel').onclick=()=>$('datebox').close()
 $('dateform').onsubmit=e=>{e.preventDefault();let y=$('bc').value<0?-$('num').value:+$('num').value;go(time(y),true);$('datebox').close()}
-$('bc').onchange=()=>{$('num').max=+$('bc').value===1?512:5276;if(+$('bc').value===1&&+$('num').value>512)$('num').value=512}
+$('bc').onchange=()=>{$('num').max=+$('bc').value===1?542:5276;if(+$('bc').value===1&&+$('num').value>542)$('num').value=542}
 $('fit').onclick=()=>{mode='home';set(T,true)}
 function magnify(k,x=W/2,y=H/2){let s=Math.min(65,Math.max(Math.min(W/900,H/600)*.7,scale*k));X+=(x-W/2)*(1/scale-1/s);Y+=(y-H/2)*(1/scale-1/s);scale=s;queueDraw()}
 $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(.72)
