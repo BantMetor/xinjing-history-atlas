@@ -124,7 +124,10 @@ function regionAt(x,y){
 const packed=s=>0xff000000|parseInt(s.slice(5),16)<<16|parseInt(s.slice(3,5),16)<<8|parseInt(s.slice(1,3),16)
 let surface,pixels,cells,inlandWater,viewKey='',prevState,prevPaint
 
+const southPact=['赫梅兰缇','卑里萨恩','牟拉维迦','乌迦摩罗']
+const inSouthPact=(n,t)=>t>=70100&&southPact.includes(n)
 function unionOf(a,t){
+ if(inSouthPact(a.n,t))return '防南同盟'
  if(a.fed)return a.fed
  if(/邦联|联邦/.test(a.n)||a.n==='灵秦联盟')return a.n
  if(t>=101&&t<13800&&west.includes(a.n))return '信竞联盟'

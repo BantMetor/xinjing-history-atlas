@@ -303,6 +303,11 @@ with sync_playwright() as w:
   }
   const west=last.filter((a,i)=>original[i].n==='维勒安')
   if(west.length!==63||!west.every(a=>a.fed==='菲麦联邦')||new Set(west.map(a=>a.n)).size!==2)return false
+  for(const n of ['赫梅兰缇','卑里萨恩','牟拉维迦','乌迦摩罗']){
+   const i=last.findIndex(a=>a.n===n)
+   if(i<0||unionOf(original[i],70010)||unionOf(mapState(70100)[i],70100)!=='防南同盟'||unionOf(last[i],70310)!=='防南同盟'||last[i].fed)return false
+  }
+  if(unionOf(last.find(a=>a.n==='纳温赫提亚'),70310))return false
   go(70107,true);country('远东联邦')
   if(!paper.textContent.includes('自治成员'))return false
   country('乌迦摩罗')
