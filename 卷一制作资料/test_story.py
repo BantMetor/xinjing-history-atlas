@@ -7,7 +7,7 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e:errors.append(str(e)))
  p.goto((Path.cwd().parent/'信竞历史图册·卷一.html').as_uri())
  ev=p.evaluate
- assert ev("T===70010&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
+ assert ev("T===70310&&paper.querySelector('.sel').getBoundingClientRect().bottom<=paper.getBoundingClientRect().bottom+1")
  assert ev("""()=>events.every(e=>e.s.every(a=>!a.occ||a.n&&records[a.occ])&&e.zone&&e.body)&&!steps.some(t=>year(t)===0)""")
  assert ev("Object.keys(records).every(n=>!dynasty(n).includes('undefined'))")
  ev("go(62709,true);country('大洪西帝国')")
@@ -289,11 +289,34 @@ with sync_playwright() as w:
    &&at('达斯温').occ==='东赫勒迦汗国'&&S.every((a,i)=>!a.occ||parentId[i]===id('达斯温'))
    &&events.filter(e=>e.local).every(e=>countyEdges.every(([i,j])=>code(e.s[i])===code(e.s[j])||colors[code(e.s[i])]!==colors[code(e.s[j])]))
  }""")
- ev("go(70006,true)")
+ assert ev("""()=>{
+  let original=mapState(70010),land=original.map((a,i)=>'大蜀 后蜀 狄 闰 北凉 殷 汉 镇南 燕 广南 春 唐 南凉 彧朝'.split(' ').includes(a.n)?i:-1).filter(i=>i>=0)
+  const last=mapState(70310)
+  for(let i of land){
+   const a=last[i]
+   if(a.occ||a.v||a.fed||a.n!==({'流泉县':'车岭','竹港县':'鼎革'}[P[i][0]]||'彧朝'))throw Error(P[i][0]+JSON.stringify(a))
+  }
+  const members=(t,n)=>[...new Set(mapState(t).filter(a=>a.fed===n).map(a=>a.n))].sort().join()
+  for(const e of events.filter(e=>e.t>70010)){
+   const nations=new Set(e.s.map(a=>a.n))
+   if(e.s.some(a=>a.v&&!nations.has(a.v)))throw Error(e.title)
+  }
+  const west=last.filter((a,i)=>original[i].n==='维勒安')
+  if(west.length!==63||!west.every(a=>a.fed==='菲麦联邦')||new Set(west.map(a=>a.n)).size!==2)return false
+  go(70107,true);country('远东联邦')
+  if(!paper.textContent.includes('自治成员'))return false
+  country('乌迦摩罗')
+  if(!paper.textContent.includes('防南同盟'))return false
+  go(70310,true);tab='feed';panel()
+  return members(70101,'远东联邦')===['春','唐','彧朝'].sort().join()&&!members(70301,'远东联邦')
+   &&records['两秦联邦'].end===70109&&records['南渡联邦'].end===70201
+   &&['夏朝','宋朝','齐朝','梁朝','陈朝'].every((n,i)=>records[n].end===[70206,70210,70306,70308,70310][i])
+ }""")
+ ev("go(70308,true)")
  p.select_option('#speed','110')
  p.click('#play')
  p.click('#pureMap')
- p.wait_for_function('T===70010&&!timer',timeout=10000)
+ p.wait_for_function('T===70310&&!timer',timeout=10000)
  p.click('#pureMap')
  assert ev("""()=>ages.every(([y,name,desc])=>{
   go(y*100,true)

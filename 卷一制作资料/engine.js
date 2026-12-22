@@ -65,7 +65,10 @@ const $=s=>document.getElementById(s),ctx=$('cv').getContext('2d'),paper=$('pape
 [674, '灯市借饷', '灵山通宵演戏，禁军却靠借款领饷'],
 [689, '密送谢湾', '彧崇护送徽帝出京'],
 [695, '十七国并立', '郡县分属诸军，谢湾诏令难行'],
-[700, '谢湾建彧', '彧崇迫徽帝禅位，仅有一城四县']
+[700, '谢湾建彧', '彧崇迫徽帝禅位，仅有一城四县'],
+[701, '远东联邦', '彧、春、唐合符，诸镇分合'],
+[702, '南疆迭兴', '夏、宋、齐相继，联军争夺雨山'],
+[703, '彧朝西进', '三国合籍，梁陈相继，彧灭陈统一']
 ],city='穆阳 西津 北渡 葭原 东堰 岑关 北洛 南门 奕林 釜丘 窜于基 弥津'.split(' '),west='穆国 弓国 谷国 葭国 乌池国 岑国 北洛国'.split(' ')
 const year=t=>Math.floor(t/100),date=t=>!Number.isInteger(t)?date(Math.floor(t))+' · 进军':(year(t)<0?'前'+(-year(t)):'公元'+year(t))+'年'+(t-year(t)*100?t-year(t)*100+'月':''),time=(y,m=0)=>100*y+m,phase=t=>ages.findLastIndex(([y])=>year(t)>=y)
 const parentId=P.map((_,i)=>i),baseCount=P.length,microId=i=>parentId[i]>=59&&parentId[i]<71;const events=[],records={},links={};
@@ -300,7 +303,7 @@ for(let line of raw.trim().split(/\r?\n/)){
   const r=records[bloc]??={start:t,events:[],places:new Set()}
   now[bloc]??=[];links[bloc]??=new Set()
   state.forEach((a,i)=>{if(a.fed===bloc){r.places.add(i);now[bloc].push(i)}})
-  if(bloc===federation ? /菲麦|联邦/.test(body)&&!body.includes('波南') : (title+body).includes('波南'))people.add(bloc)
+  if(bloc===federation ? /菲麦/.test(body)||t<70100&&body.includes('联邦')&&!body.includes('波南') : (title+body).includes(bloc===bonan?'波南':bloc))people.add(bloc)
  }
  for(let n in last)if(!now[n])records[n].end=t
  for(let n in now)if(!last[n]&&records[n].end){(records[n].gaps??=[]).push([records[n].end,t]);delete records[n].end}
@@ -315,7 +318,7 @@ for(let n of Object.keys(links).sort((a,b)=>links[b].size-links[a].size).sort((a
  let score=c=>Math.min(500,...used.map(v=>dist(c,v)))
  colors[n]=pool.slice().sort((a,b)=>score(b)-score(a))[0]
 }
-Object.assign(colors,{玉朝:'#438d85','大洪西帝国@菲麦联邦':'#ad627e',洪朝:'#c66046',拜月教:'#a380b7',戒日教:'#dba248',赫勒迦汗国:'#b15b4a',西赫勒迦汗国:'#cb895b',北赫勒迦汗国:'#769855',东赫勒迦汗国:'#b05e7f',北骇斯特瑞:'#ab8563',南骇斯特瑞:'#559698',菲麦联邦:'#316785',混朝:'#879f6b',沌朝:'#7698bd',瞿朝:'#c78050',天和王国:'#549e93',昆里神圣帝国:'#bf8059',爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
+Object.assign(colors,{后梁:'#bf7955',前秦:'#7297ba',玉朝:'#438d85','大洪西帝国@菲麦联邦':'#ad627e',洪朝:'#c66046',拜月教:'#a380b7',戒日教:'#dba248',赫勒迦汗国:'#b15b4a',西赫勒迦汗国:'#cb895b',北赫勒迦汗国:'#769855',东赫勒迦汗国:'#b05e7f',北骇斯特瑞:'#ab8563',南骇斯特瑞:'#559698',菲麦联邦:'#316785',混朝:'#879f6b',沌朝:'#7698bd',瞿朝:'#c78050',天和王国:'#549e93',昆里神圣帝国:'#bf8059',爨朝:'#ca835b',昕朝:'#86aca2',辕朝:'#dfae58',霓朝:'#ae90bf',渠朝:'#a6bf76',隆朝:'#d7936f',嫀朝:'#769fb4',北英铁奴:'#96ae81',东拜奥勒基:'#cb9e6b',西拜奥勒基:'#b68291',天政帝国:'#799f97',天健帝国:'#9681ac',天行帝国:'#c8937c'})
 for(let k of Object.keys(links).filter(k=>k.includes('@'))){
  let [name,master]=k.split('@'),used=[...links[k]].map(n=>colors[n]).filter(Boolean)
  let score=v=>Math.min(...used.map(q=>dist(q,v)),500)
